@@ -1,0 +1,4999 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PersonaAI – Intelligent Digital Identity Vault</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    /* -------------------------------------------------------------
+       1. GLOBAL STYLES & VARIABLES
+       ------------------------------------------------------------- */
+    :root {
+      /* Dark Theme (Default) */
+      --bg-primary: #0a0b10;
+      --bg-secondary: #12131a;
+      --bg-tertiary: #1b1d28;
+      --glass-bg: rgba(18, 19, 26, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-border-glow: rgba(124, 58, 237, 0.25);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent-primary: #7c3aed; /* Violet */
+      --accent-secondary: #06b6d4; /* Cyan */
+      --accent-glow: rgba(124, 58, 237, 0.15);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      /* Light Theme */
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --glass-bg: rgba(255, 255, 255, 0.8);
+      --glass-border: rgba(15, 23, 42, 0.08);
+      --glass-border-glow: rgba(99, 102, 241, 0.25);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent-primary: #6366f1; /* Indigo */
+      --accent-secondary: #0ea5e9; /* Sky */
+      --accent-glow: rgba(99, 102, 241, 0.1);
+      --success: #10b981;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --card-shadow: 0 8px 32px 0 rgba(148, 163, 184, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease, color 0.3s ease;
+    }
+
+    /* Ambient Background Orbs */
+    .bg-orb {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      z-index: -1;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    #orb-1 {
+      background: var(--accent-primary);
+      top: -100px;
+      left: -100px;
+      animation: orbFloat 25s infinite alternate;
+    }
+
+    #orb-2 {
+      background: var(--accent-secondary);
+      bottom: -150px;
+      right: -100px;
+      animation: orbFloat 30s infinite alternate-reverse;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(120px, 80px) scale(1.2); }
+      100% { transform: translate(-80px, -50px) scale(0.9); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--glass-border);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* -------------------------------------------------------------
+       2. TYPOGRAPHY & LAYOUT UTILITIES
+       ------------------------------------------------------------- */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: var(--transition-smooth);
+    }
+
+    .glass-card:hover {
+      border-color: var(--glass-border-glow);
+      transform: translateY(-2px);
+    }
+
+    /* -------------------------------------------------------------
+       3. APP SKELETON LAYOUT
+       ------------------------------------------------------------- */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100vw;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: rgba(10, 11, 16, 0.6);
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      backdrop-filter: blur(20px);
+      transition: var(--transition-smooth);
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px 24px 12px;
+      border-bottom: 1px solid var(--glass-border);
+      margin-bottom: 24px;
+    }
+
+    .logo-container {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-grow: 1;
+    }
+
+    .nav-item button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .nav-item button:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active button {
+      background: var(--accent-glow);
+      color: var(--accent-primary);
+      font-weight: 600;
+      border-left: 3px solid var(--accent-primary);
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--glass-border);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .nav-item.active .nav-badge {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--glass-border);
+      padding-top: 16px;
+      margin-top: auto;
+    }
+
+    .profile-card-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .profile-card-mini:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .profile-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--glass-border);
+    }
+
+    .profile-info-mini {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .profile-name-mini {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .profile-role-mini {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Top Bar Header */
+    .header-bar {
+      height: 70px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      background: rgba(10, 11, 16, 0.4);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .search-wrapper {
+      position: relative;
+      width: 400px;
+    }
+
+    .search-input-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 16px 10px 42px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      width: 440px;
+    }
+
+    .search-icon-left {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-speech-btn {
+      position: absolute;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: var(--transition-smooth);
+    }
+
+    .search-speech-btn:hover {
+      color: var(--accent-primary);
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: 110%;
+      left: 0;
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      display: none;
+      overflow: hidden;
+    }
+
+    .search-dropdown.active {
+      display: block;
+    }
+
+    .search-suggestion-item {
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: var(--transition-smooth);
+    }
+
+    .search-suggestion-item:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-circle:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+    }
+
+    /* Views container */
+    .view-container {
+      padding: 32px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-section {
+      display: none;
+      animation: sectionFadeIn 0.4s ease forwards;
+      height: 100%;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes sectionFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* -------------------------------------------------------------
+       4. MODULE 7: DASHBOARD VIEW
+       ------------------------------------------------------------- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Left panel: Welcome + Charts */
+    .dashboard-left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .welcome-card {
+      padding: 32px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.15), rgba(6, 182, 212, 0.15));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+      filter: blur(40px);
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .welcome-title {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 550px;
+      line-height: 1.6;
+    }
+
+    /* Statistics Cards Grid */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stat-card {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stat-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-violet {
+      background: rgba(124, 58, 237, 0.15);
+      color: var(--accent-primary);
+    }
+
+    .icon-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent-secondary);
+    }
+
+    .icon-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .icon-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .stat-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* Activity and Activity heatmap */
+    .chart-card {
+      padding: 24px;
+    }
+
+    .card-header-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .chart-container {
+      height: 220px;
+      position: relative;
+    }
+
+    /* Right panel: Readiness, Quick Actions, Activity Feed */
+    .dashboard-right {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .readiness-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .gauge-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin-bottom: 16px;
+    }
+
+    .gauge-svg {
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: var(--glass-border);
+      stroke-width: 10;
+    }
+
+    .gauge-bar {
+      fill: none;
+      stroke: url(#readinessGrad);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377; /* Animate this */
+      transition: stroke-dashoffset 1s ease-out;
+    }
+
+    .gauge-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.75rem;
+      font-weight: 800;
+      font-family: var(--font-heading);
+      color: var(--text-primary);
+    }
+
+    .readiness-details h4 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .readiness-details p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .improvement-badge {
+      background: var(--accent-glow);
+      color: var(--accent-primary);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .action-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      padding: 16px;
+      border-radius: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: var(--transition-smooth);
+    }
+
+    .action-btn:hover {
+      background: var(--accent-glow);
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+
+    .action-btn i {
+      color: var(--accent-primary);
+    }
+
+    /* Activity Feed styling */
+    .activity-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .activity-item {
+      display: flex;
+      gap: 12px;
+      position: relative;
+    }
+
+    .activity-item::before {
+      content: '';
+      position: absolute;
+      left: 17px;
+      top: 30px;
+      bottom: -20px;
+      width: 2px;
+      background: var(--glass-border);
+    }
+
+    .activity-item:last-child::before {
+      display: none;
+    }
+
+    .activity-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .activity-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .activity-desc {
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .activity-desc span {
+      font-weight: 600;
+    }
+
+    .activity-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* -------------------------------------------------------------
+       5. MODULE 1 & 2: SMART DOCUMENT VAULT
+       ------------------------------------------------------------- */
+    .vault-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .vault-filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-chip {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      padding: 8px 16px;
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      white-space: nowrap;
+    }
+
+    .filter-chip:hover, .filter-chip.active {
+      background: var(--accent-primary);
+      color: white;
+      border-color: var(--accent-primary);
+    }
+
+    .vault-layout-toggles {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Drag & Drop Upload Zone */
+    .upload-zone {
+      border: 2px dashed var(--glass-border);
+      border-radius: 16px;
+      padding: 40px 24px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.01);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent-primary);
+      background: var(--accent-glow);
+    }
+
+    .upload-icon-container {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px auto;
+      color: var(--accent-primary);
+      transition: var(--transition-smooth);
+    }
+
+    .upload-zone:hover .upload-icon-container {
+      transform: scale(1.1);
+    }
+
+    .upload-text-main {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .upload-text-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    /* Document Grid & Cards */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      transition: var(--transition-smooth);
+    }
+
+    .docs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition-smooth);
+    }
+
+    .doc-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .doc-card.list-layout {
+      flex-direction: row;
+      align-items: center;
+      padding: 12px 20px;
+      height: auto;
+    }
+
+    .doc-card-body {
+      padding: 20px;
+      flex-grow: 1;
+      cursor: pointer;
+    }
+
+    .doc-card.list-layout .doc-card-body {
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .doc-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    .doc-card.list-layout .doc-icon-wrapper {
+      margin-bottom: 0;
+    }
+
+    .doc-info {
+      flex-grow: 1;
+    }
+
+    .doc-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .doc-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      max-width: 180px;
+    }
+
+    .doc-card.list-layout .doc-title {
+      max-width: 250px;
+    }
+
+    .doc-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tag-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .badge-category {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* Badge Color Palette */
+    .cat-resume { background: rgba(124, 58, 237, 0.15); color: #c084fc; border: 1px solid rgba(124, 58, 237, 0.3); }
+    .cat-certifications { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .cat-projects { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .cat-internships { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .cat-academics { background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); }
+    .cat-achievements { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3); }
+    .cat-portfolio { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .cat-research { background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3); }
+    .cat-other { background: rgba(107, 114, 128, 0.15); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.3); }
+
+    .doc-card-footer {
+      border-top: 1px solid var(--glass-border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .doc-card.list-layout .doc-card-footer {
+      border-top: none;
+      border-left: 1px solid var(--glass-border);
+      padding: 0 0 0 20px;
+      background: transparent;
+      height: 100%;
+      gap: 16px;
+    }
+
+    .doc-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-action:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-action.fav-active {
+      color: #e11d48;
+    }
+
+    /* Skeleton Loading placeholder */
+    .skeleton-card {
+      height: 180px;
+      background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-tertiary) 50%, var(--bg-secondary) 75%);
+      background-size: 200% 100%;
+      animation: skeletonPulse 1.5s infinite;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+    }
+
+    @keyframes skeletonPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Drawer Panel for Document Info (Slide Out) */
+    .drawer-overlay {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 420px;
+      height: 100vh;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--glass-border);
+      box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+      z-index: 160;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 32px;
+    }
+
+    .drawer-panel.active {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .drawer-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .drawer-body {
+      flex-grow: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-right: 4px;
+    }
+
+    .preview-placeholder-box {
+      width: 100%;
+      height: 160px;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .tags-input-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-tertiary);
+      padding: 6px;
+      border-radius: 8px;
+      min-height: 42px;
+      align-items: center;
+    }
+
+    .tags-input-container input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      outline: none;
+      flex-grow: 1;
+      padding: 4px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+    }
+
+    .tags-input-container .tag-chip {
+      background: var(--accent-glow);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      color: var(--accent-primary);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-chip-remove {
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+    }
+
+    .tag-chip-remove:hover {
+      color: var(--danger);
+    }
+
+    /* -------------------------------------------------------------
+       6. MODULE 3: INTERACTIVE KNOWLEDGE GRAPH
+       ------------------------------------------------------------- */
+    .graph-panel {
+      position: relative;
+      flex-grow: 1;
+      width: 100%;
+      height: 60vh;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: rgba(10, 11, 16, 0.4);
+      margin-bottom: 24px;
+    }
+
+    .graph-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    .graph-canvas:active {
+      cursor: grabbing;
+    }
+
+    .graph-overlay-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .graph-instructions {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      pointer-events: none;
+      z-index: 10;
+      max-width: 250px;
+      line-height: 1.4;
+    }
+
+    .graph-legend {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 16px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* -------------------------------------------------------------
+       7. MODULE 4: DIGITAL JOURNEY TIMELINE
+       ------------------------------------------------------------- */
+    .timeline-container {
+      position: relative;
+      padding: 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 31px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent-primary) 0%, var(--accent-secondary) 80%, var(--glass-border) 100%);
+    }
+
+    .timeline-node {
+      display: flex;
+      gap: 24px;
+      position: relative;
+      align-items: flex-start;
+    }
+
+    .timeline-dot-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+
+    .timeline-dot {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 3px solid var(--accent-primary);
+      box-shadow: 0 0 15px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      transition: var(--transition-smooth);
+    }
+
+    .timeline-node:hover .timeline-dot {
+      transform: scale(1.1);
+      border-color: var(--accent-secondary);
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.4);
+    }
+
+    .timeline-dot-month {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .timeline-content-card {
+      flex-grow: 1;
+      padding: 24px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .timeline-content-card::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 24px;
+      width: 14px;
+      height: 14px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      transform: rotate(45deg);
+    }
+
+    .timeline-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .timeline-card-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .timeline-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .timeline-card-doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-smooth);
+    }
+
+    .timeline-card-doc-link:hover {
+      color: var(--accent-secondary);
+      text-decoration: underline;
+    }
+
+    /* Add Milestone Floating Form Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      width: 500px;
+      max-width: 90%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      padding: 32px;
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .modal-overlay.active .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.5);
+    }
+
+    /* -------------------------------------------------------------
+       8. MODULE 6: AI INSIGHTS & ANALYTICS
+       ------------------------------------------------------------- */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .radar-chart-box {
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .heatmap-card {
+      padding: 24px;
+      overflow-x: auto;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(26, 1fr);
+      gap: 4px;
+      min-width: 500px;
+      margin-top: 16px;
+    }
+
+    .heatmap-cell {
+      aspect-ratio: 1;
+      background: var(--bg-tertiary);
+      border-radius: 2px;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .heatmap-cell[data-count="0"] { background: var(--bg-tertiary); }
+    .heatmap-cell[data-count="1"] { background: rgba(124, 58, 237, 0.25); }
+    .heatmap-cell[data-count="2"] { background: rgba(124, 58, 237, 0.5); }
+    .heatmap-cell[data-count="3"] { background: rgba(124, 58, 237, 0.75); }
+    .heatmap-cell[data-count="4"] { background: var(--accent-primary); }
+
+    .gap-analysis-card {
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .gap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .gap-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .gap-item.gap-solved {
+      border-left-color: var(--success);
+      opacity: 0.7;
+    }
+
+    .gap-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .gap-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* -------------------------------------------------------------
+       9. MODULE 8: PROFILE EDITING & PREVIEW
+       ------------------------------------------------------------- */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 32px;
+    }
+
+    .profile-card-large {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .profile-avatar-large-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .profile-avatar-large {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--accent-primary);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .profile-avatar-edit-btn {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: var(--transition-smooth);
+    }
+
+    .profile-avatar-edit-btn:hover {
+      background: var(--accent-secondary);
+      transform: scale(1.1);
+    }
+
+    .profile-name-large {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-college-large {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .profile-links-flex {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .profile-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .profile-form-full {
+      grid-column: span 2;
+    }
+
+    /* -------------------------------------------------------------
+       10. MODULE 9: SETTINGS
+       ------------------------------------------------------------- */
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-item {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .settings-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .settings-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .settings-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--glass-border);
+      transition: .4s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--text-secondary);
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent-primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+      background-color: white;
+    }
+
+    /* -------------------------------------------------------------
+       11. TOAST SYSTEM
+       ------------------------------------------------------------- */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 320px;
+      pointer-events: auto;
+      animation: toastSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      backdrop-filter: blur(12px);
+    }
+
+    @keyframes toastSlideIn {
+      from { transform: translateX(120%) translateY(0); opacity: 0; }
+      to { transform: translateX(0) translateY(0); opacity: 1; }
+    }
+
+    .toast.fade-out {
+      animation: toastFadeOut 0.3s ease forwards;
+    }
+
+    @keyframes toastFadeOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
+
+    .toast-icon {
+      flex-shrink: 0;
+    }
+
+    .toast-message {
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .toast-success .toast-icon { color: var(--success); }
+    .toast-error .toast-icon { color: var(--danger); }
+    .toast-warning .toast-icon { color: var(--warning); }
+    .toast-info .toast-icon { color: var(--accent-primary); }
+
+    /* -------------------------------------------------------------
+       12. INITIAL LOADING SCREEN
+       ------------------------------------------------------------- */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-primary);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.5s ease;
+    }
+
+    .loading-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-orb {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px var(--accent-glow);
+      animation: pulsePulse 2s infinite alternate;
+    }
+
+    .loader-spin {
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: white;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      animation: spinSpinner 1s linear infinite;
+    }
+
+    @keyframes pulsePulse {
+      0% { transform: scale(0.9); box-shadow: 0 0 20px var(--accent-glow); }
+      100% { transform: scale(1.1); box-shadow: 0 0 40px rgba(124, 58, 237, 0.4); }
+    }
+
+    @keyframes spinSpinner {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-text {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* -------------------------------------------------------------
+       13. PRINT / RESUME EXPORT VIEW
+       ------------------------------------------------------------- */
+    #resume-print-area {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: white !important;
+        color: #1e293b !important;
+        font-family: 'Outfit', sans-serif !important;
+      }
+      
+      .app-container, .bg-orb, .toast-container, .modal-overlay, .drawer-overlay, .drawer-panel {
+        display: none !important;
+      }
+
+      #resume-print-area {
+        display: block !important;
+        padding: 40px;
+        background: white;
+        min-height: 100%;
+        color: #1e293b;
+      }
+
+      .print-header {
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 20px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .print-name {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+      }
+
+      .print-title {
+        font-size: 1.2rem;
+        color: #6366f1;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .print-contacts {
+        font-size: 0.85rem;
+        color: #64748b;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        text-align: right;
+      }
+
+      .print-section {
+        margin-bottom: 24px;
+      }
+
+      .print-section-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0f172a;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+      }
+
+      .print-summary {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: #334155;
+      }
+
+      .print-milestone-item {
+        margin-bottom: 16px;
+      }
+
+      .print-milestone-meta {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #334155;
+        margin-bottom: 4px;
+      }
+
+      .print-milestone-title {
+        color: #0f172a;
+        font-weight: 700;
+      }
+
+      .print-milestone-desc {
+        font-size: 0.9rem;
+        color: #475569;
+        line-height: 1.5;
+      }
+
+      .print-skills-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .print-skill-chip {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #334155;
+        background: #f8fafc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient BG Orbs -->
+  <div class="bg-orb" id="orb-1"></div>
+  <div class="bg-orb" id="orb-2"></div>
+
+  <!-- Splash Loading Screen -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loader-orb">
+      <div class="loader-spin"></div>
+    </div>
+    <div class="loader-text">PERSONA AI</div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Primary Application Wrapper -->
+  <div class="app-container">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <i data-lucide="shield-check" style="width: 22px; height: 22px;"></i>
+        </div>
+        <span class="logo-text">PersonaAI</span>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item active" data-target="dashboard">
+          <button>
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </button>
+        </li>
+        <li class="nav-item" data-target="vault">
+          <button>
+            <i data-lucide="archive"></i>
+            <span>Document Vault</span>
+            <span class="nav-badge" id="badge-doc-count">0</span>
+          </button>
+        </li>
+        <li class="nav-item" data-target="graph">
+          <button>
+            <i data-lucide="git-branch"></i>
+            <span>Knowledge Graph</span>
+          </button>
+        </li>
+        <li class="nav-item" data-target="journey">
+          <button>
+            <i data-lucide="milestone"></i>
+            <span>Digital Journey</span>
+            <span class="nav-badge" id="badge-milestones-count">0</span>
+          </button>
+        </li>
+        <li class="nav-item" data-target="insights">
+          <button>
+            <i data-lucide="sparkles"></i>
+            <span>AI Insights</span>
+          </button>
+        </li>
+        <li class="nav-item" data-target="profile">
+          <button>
+            <i data-lucide="user"></i>
+            <span>Identity Profile</span>
+          </button>
+        </li>
+        <li class="nav-item" data-target="settings">
+          <button>
+            <i data-lucide="settings"></i>
+            <span>Settings</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="profile-card-mini" id="mini-profile-trigger">
+          <img src="" alt="Avatar" class="profile-avatar" id="mini-avatar">
+          <div class="profile-info-mini">
+            <span class="profile-name-mini" id="mini-name">Guest Profile</span>
+            <span class="profile-role-mini" id="mini-college">Not Configured</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN BODY -->
+    <main class="main-content">
+      
+      <!-- Top Bar Header -->
+      <header class="header-bar">
+        <div class="search-wrapper">
+          <div class="search-input-container">
+            <i data-lucide="search" class="search-icon-left" style="width: 18px; height: 18px;"></i>
+            <input type="text" class="search-input" id="search-input" placeholder="Smart NLP Search (e.g. 'show python projects', 'certificates')">
+            <button class="search-speech-btn" id="voice-search-btn" title="Voice Search">
+              <i data-lucide="mic" style="width: 18px; height: 18px;"></i>
+            </button>
+          </div>
+          <div class="search-dropdown" id="search-dropdown">
+            <!-- Dynamically populated suggestions -->
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn-circle" id="theme-toggle-btn" title="Toggle Light/Dark Mode">
+            <i data-lucide="sun" id="theme-icon-sun" style="display: none;"></i>
+            <i data-lucide="moon" id="theme-icon-moon"></i>
+          </button>
+          <button class="btn-circle" id="quick-upload-trigger" title="Upload Document">
+            <i data-lucide="upload-cloud"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- View Sections -->
+      <div class="view-container">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="view-section active" id="view-dashboard">
+          <div class="dashboard-grid">
+            
+            <div class="dashboard-left">
+              <!-- Welcome Banner -->
+              <div class="glass-card welcome-card">
+                <h1 class="welcome-title" id="welcome-title">Welcome back, Explorer</h1>
+                <p class="welcome-text">Your intelligent digital identity has organized your academic accomplishments, skills, and goals. Ask me questions or explore your timeline and graph to visualize your journey.</p>
+              </div>
+
+              <!-- Stats Cards Row -->
+              <div class="stats-row">
+                <div class="glass-card stat-card">
+                  <div class="stat-icon-box icon-violet">
+                    <i data-lucide="files"></i>
+                  </div>
+                  <div>
+                    <div class="stat-number" id="stat-docs">0</div>
+                    <div class="stat-label">Documents</div>
+                  </div>
+                </div>
+                <div class="glass-card stat-card">
+                  <div class="stat-icon-box icon-cyan">
+                    <i data-lucide="code-2"></i>
+                  </div>
+                  <div>
+                    <div class="stat-number" id="stat-skills">0</div>
+                    <div class="stat-label">Skills</div>
+                  </div>
+                </div>
+                <div class="glass-card stat-card">
+                  <div class="stat-icon-box icon-emerald">
+                    <i data-lucide="trophy"></i>
+                  </div>
+                  <div>
+                    <div class="stat-number" id="stat-milestones">0</div>
+                    <div class="stat-label">Milestones</div>
+                  </div>
+                </div>
+                <div class="glass-card stat-card">
+                  <div class="stat-icon-box icon-amber">
+                    <i data-lucide="star"></i>
+                  </div>
+                  <div>
+                    <div class="stat-number" id="stat-favorites">0</div>
+                    <div class="stat-label">Favorites</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Activity Area (SVG Line chart) -->
+              <div class="glass-card chart-card">
+                <div class="card-header-flex">
+                  <h3>Vault Activity Trend</h3>
+                  <div class="improvement-badge">
+                    <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i>
+                    <span id="chart-trend-text">Updates recorded</span>
+                  </div>
+                </div>
+                <div class="chart-container" id="line-chart-wrapper">
+                  <!-- Dynamic SVG Chart will go here -->
+                </div>
+              </div>
+            </div>
+
+            <div class="dashboard-right">
+              <!-- Career Readiness Gauge -->
+              <div class="glass-card readiness-card">
+                <div class="gauge-wrapper">
+                  <svg class="gauge-svg" width="140" height="140">
+                    <defs>
+                      <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="var(--accent-primary)"/>
+                        <stop offset="100%" stop-color="var(--accent-secondary)"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="gauge-bg" cx="70" cy="70" r="60"></circle>
+                    <circle class="gauge-bar" id="readiness-gauge-bar" cx="70" cy="70" r="60"></circle>
+                  </svg>
+                  <div class="gauge-text" id="readiness-gauge-text">0%</div>
+                </div>
+                <div class="readiness-details">
+                  <h4>Career Readiness Score</h4>
+                  <p id="readiness-summary-text">Complete your profile details, upload critical files, and link documents to build career readiness.</p>
+                  <div class="improvement-badge" id="readiness-next-step">
+                    <i data-lucide="arrow-right-circle" style="width: 14px; height: 14px;"></i>
+                    <span>Loading advice...</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Actions -->
+              <div class="glass-card" style="padding: 24px;">
+                <h3 style="margin-bottom: 16px;">Quick Actions</h3>
+                <div class="action-grid">
+                  <button class="action-btn" id="action-upload">
+                    <i data-lucide="upload" style="width: 20px; height: 20px;"></i>
+                    <span>Add File</span>
+                  </button>
+                  <button class="action-btn" id="action-milestone">
+                    <i data-lucide="plus-circle" style="width: 20px; height: 20px;"></i>
+                    <span>Add Milestone</span>
+                  </button>
+                  <button class="action-btn" id="action-graph">
+                    <i data-lucide="eye" style="width: 20px; height: 20px;"></i>
+                    <span>Explore Graph</span>
+                  </button>
+                  <button class="action-btn" id="action-resume-pdf">
+                    <i data-lucide="file-down" style="width: 20px; height: 20px;"></i>
+                    <span>Export Resume</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Activity Feed -->
+              <div class="glass-card" style="padding: 24px; flex-grow: 1;">
+                <h3 style="margin-bottom: 16px;">Identity Feed</h3>
+                <div class="activity-feed" id="activity-feed-list">
+                  <!-- Dynamically populated activity items -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. DOCUMENT VAULT VIEW -->
+        <section class="view-section" id="view-vault">
+          <div class="vault-toolbar">
+            <div class="vault-filters" id="vault-category-filters">
+              <button class="filter-chip active" data-category="all">All Files</button>
+              <button class="filter-chip" data-category="Resume">Resume</button>
+              <button class="filter-chip" data-category="Projects">Projects</button>
+              <button class="filter-chip" data-category="Certifications">Certifications</button>
+              <button class="filter-chip" data-category="Internships">Internships</button>
+              <button class="filter-chip" data-category="Academics">Academics</button>
+              <button class="filter-chip" data-category="Achievements">Achievements</button>
+              <button class="filter-chip" data-category="Portfolio">Portfolio</button>
+              <button class="filter-chip" data-category="Research">Research</button>
+              <button class="filter-chip" data-category="Other">Other</button>
+            </div>
+            
+            <div class="vault-layout-toggles">
+              <button class="btn-circle" id="vault-layout-grid-btn" title="Grid Layout">
+                <i data-lucide="grid"></i>
+              </button>
+              <button class="btn-circle" id="vault-layout-list-btn" title="List Layout">
+                <i data-lucide="list"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Drag and Drop Zone -->
+          <div class="upload-zone" id="vault-upload-zone">
+            <input type="file" class="file-input" id="vault-file-input" multiple>
+            <div class="upload-icon-container">
+              <i data-lucide="upload-cloud" style="width: 28px; height: 28px;"></i>
+            </div>
+            <p class="upload-text-main">Drag and drop documents here, or click to upload</p>
+            <p class="upload-text-sub">Supports PDF, Image, DOCX, TXT, Resume and Portfolios (Max 10MB per file)</p>
+          </div>
+
+          <!-- Upload Progress indicator -->
+          <div id="upload-progress-container" style="display: none; margin-bottom: 24px; padding: 16px;" class="glass-card">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px;">
+              <span id="upload-progress-label">Processing files...</span>
+              <span id="upload-progress-percentage">0%</span>
+            </div>
+            <div style="height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden;">
+              <div id="upload-progress-bar" style="width: 0%; height: 100%; background: var(--accent-primary); transition: var(--transition-smooth);"></div>
+            </div>
+          </div>
+
+          <!-- File Grid/List Container -->
+          <div class="docs-grid" id="docs-display-container">
+            <!-- Skeleton cards drawn by JS initially -->
+          </div>
+        </section>
+
+        <!-- 3. KNOWLEDGE GRAPH VIEW -->
+        <section class="view-section" id="view-graph">
+          <div style="margin-bottom: 20px;">
+            <h2>Intelligent Relationship Map</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">Dynamic map connecting skills, project documents, certificates, milestones, and your career goals. Drag nodes to explore, click to inspect connections, double-click to view details.</p>
+          </div>
+
+          <div class="graph-panel">
+            <div class="graph-legend glass-card">
+              <div class="legend-title">Graph Legend</div>
+              <div class="legend-item"><div class="legend-color" style="background: #a78bfa;"></div>Identity</div>
+              <div class="legend-item"><div class="legend-color" style="background: #34d399;"></div>Skills</div>
+              <div class="legend-item"><div class="legend-color" style="background: #fb7185;"></div>Documents</div>
+              <div class="legend-item"><div class="legend-color" style="background: #fbbf24;"></div>Milestones</div>
+              <div class="legend-item"><div class="legend-color" style="background: #60a5fa;"></div>Career Goal</div>
+            </div>
+
+            <div class="graph-instructions glass-card">
+              <strong>Interactive Graph:</strong><br>
+              • Drag nodes to anchor positions.<br>
+              • Single-click node to filter connections.<br>
+              • Double-click node to open details.<br>
+              • Scroll mouse wheel to Zoom.<br>
+              • Drag empty canvas to Pan.
+            </div>
+
+            <div class="graph-overlay-controls">
+              <button class="btn-circle" id="graph-zoom-in" title="Zoom In"><i data-lucide="zoom-in"></i></button>
+              <button class="btn-circle" id="graph-zoom-out" title="Zoom Out"><i data-lucide="zoom-out"></i></button>
+              <button class="btn-circle" id="graph-zoom-fit" title="Fit to Screen"><i data-lucide="minimize-2"></i></button>
+              <button class="btn-circle" id="graph-reset-physics" title="Recenter Simulation"><i data-lucide="refresh-cw"></i></button>
+            </div>
+
+            <canvas class="graph-canvas" id="graph-canvas"></canvas>
+          </div>
+        </section>
+
+        <!-- 4. DIGITAL JOURNEY TIMELINE VIEW -->
+        <section class="view-section" id="view-journey">
+          <div class="card-header-flex" style="margin-bottom: 24px;">
+            <div>
+              <h2>Personal Digital Timeline</h2>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">A structured story of your academic progress, milestones, certificates, and careers.</p>
+            </div>
+            <button class="btn btn-primary" id="add-milestone-trigger">
+              <i data-lucide="plus" style="display:inline-block; vertical-align:middle; width:16px; height:16px; margin-right:4px;"></i>
+              Add Milestone
+            </button>
+          </div>
+
+          <div class="timeline-container">
+            <div class="timeline-line"></div>
+            <div id="timeline-nodes-wrapper">
+              <!-- Timeline nodes rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. AI INSIGHTS & ANALYTICS VIEW -->
+        <section class="view-section" id="view-insights">
+          <div style="margin-bottom: 24px;">
+            <h2>Persona Analytical Insights</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">Automated deep analytics summarizing academic performance, gaps, and recommendations.</p>
+          </div>
+
+          <div class="insights-grid">
+            <!-- Skill Domain Chart -->
+            <div class="glass-card" style="padding: 24px;">
+              <h3>Top Skill Domains</h3>
+              <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:16px;">Distribution of skills mapped from your digital credentials.</p>
+              <div class="radar-chart-box" id="skills-radar-box">
+                <!-- Custom SVG radar/spider-web graph drawn here -->
+              </div>
+            </div>
+
+            <!-- Gap Analysis -->
+            <div class="glass-card gap-analysis-card">
+              <h3>Next Career Benchmarks</h3>
+              <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:16px;">Intelligent suggestions to fulfill your Career Goal.</p>
+              <div class="gap-list" id="gap-analysis-list">
+                <!-- Gap cards filled by AI Engine -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Heatmap Card -->
+          <div class="glass-card heatmap-card">
+            <div class="card-header-flex">
+              <div>
+                <h3>Vault Contribution Activity</h3>
+                <p style="color:var(--text-muted); font-size:0.8rem; margin-top:4px;">Timeline of uploads, milestones, and identity updates.</p>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--text-muted);">
+                <span>Less</span>
+                <div style="width: 10px; height: 10px; background: var(--bg-tertiary); border-radius: 2px;"></div>
+                <div style="width: 10px; height: 10px; background: rgba(124, 58, 237, 0.3); border-radius: 2px;"></div>
+                <div style="width: 10px; height: 10px; background: rgba(124, 58, 237, 0.6); border-radius: 2px;"></div>
+                <div style="width: 10px; height: 10px; background: var(--accent-primary); border-radius: 2px;"></div>
+                <span>More</span>
+              </div>
+            </div>
+            <div class="heatmap-grid" id="insights-heatmap-grid">
+              <!-- Heatmap cells drawn by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PROFILE VIEW -->
+        <section class="view-section" id="view-profile">
+          <div class="profile-layout">
+            
+            <div class="glass-card profile-card-large">
+              <div class="profile-avatar-large-wrapper">
+                <img src="" alt="Avatar" class="profile-avatar-large" id="profile-avatar-display">
+                <button class="profile-avatar-edit-btn" id="avatar-edit-click" title="Change Avatar Image">
+                  <i data-lucide="camera" style="width: 18px; height: 18px;"></i>
+                </button>
+                <input type="file" id="profile-avatar-input" style="display:none;" accept="image/*">
+              </div>
+
+              <h2 class="profile-name-large" id="profile-name-display">Alex Mercer</h2>
+              <p class="profile-college-large" id="profile-college-display">Stanford University</p>
+              
+              <div class="profile-links-flex">
+                <a href="#" class="btn-circle" id="profile-link-linkedin" target="_blank" title="LinkedIn Profile"><i data-lucide="linkedin"></i></a>
+                <a href="#" class="btn-circle" id="profile-link-github" target="_blank" title="GitHub Profile"><i data-lucide="github"></i></a>
+                <a href="#" class="btn-circle" id="profile-link-portfolio" target="_blank" title="Portfolio Link"><i data-lucide="globe"></i></a>
+              </div>
+
+              <div style="width:100%; border-top: 1px solid var(--glass-border); padding-top: 20px; text-align: left;">
+                <h4 style="margin-bottom: 8px; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Primary Goal</h4>
+                <p id="profile-goal-display" style="font-size: 0.95rem; line-height: 1.5;">Career objective not set.</p>
+              </div>
+            </div>
+
+            <!-- Profile Edit Form -->
+            <div class="glass-card" style="padding: 32px;">
+              <div class="card-header-flex" style="margin-bottom: 24px;">
+                <h3>Edit Digital Identity</h3>
+                <button class="btn btn-primary" id="save-profile-btn">
+                  <i data-lucide="save" style="display:inline-block; vertical-align:middle; width:16px; height:16px; margin-right:4px;"></i>
+                  Save Identity
+                </button>
+              </div>
+
+              <form id="profile-edit-form" class="profile-form-grid" onsubmit="event.preventDefault();">
+                <div class="form-group">
+                  <label for="profile-input-name">Full Name</label>
+                  <input type="text" id="profile-input-name" class="form-input" placeholder="e.g. Alex Mercer">
+                </div>
+                <div class="form-group">
+                  <label for="profile-input-email">Email Address</label>
+                  <input type="email" id="profile-input-email" class="form-input" placeholder="e.g. alex@stanford.edu">
+                </div>
+                <div class="form-group">
+                  <label for="profile-input-college">College / University</label>
+                  <input type="text" id="profile-input-college" class="form-input" placeholder="e.g. Stanford University">
+                </div>
+                <div class="form-group">
+                  <label for="profile-input-dept">Department / Major</label>
+                  <input type="text" id="profile-input-dept" class="form-input" placeholder="e.g. Computer Science">
+                </div>
+                <div class="form-group">
+                  <label for="profile-input-linkedin">LinkedIn URL</label>
+                  <input type="url" id="profile-input-linkedin" class="form-input" placeholder="https://linkedin.com/in/username">
+                </div>
+                <div class="form-group">
+                  <label for="profile-input-github">GitHub URL</label>
+                  <input type="url" id="profile-input-github" class="form-input" placeholder="https://github.com/username">
+                </div>
+                <div class="form-group profile-form-full">
+                  <label for="profile-input-portfolio">Portfolio / Web URL</label>
+                  <input type="url" id="profile-input-portfolio" class="form-input" placeholder="https://myportfolio.com">
+                </div>
+                <div class="form-group profile-form-full">
+                  <label for="profile-input-goal">Career Target / Goal</label>
+                  <input type="text" id="profile-input-goal" class="form-input" placeholder="e.g. Machine Learning Research Engineer at an AI Lab">
+                </div>
+
+                <div class="form-group profile-form-full">
+                  <label>Skill Tags (Press Enter to add)</label>
+                  <div class="tags-input-container" id="profile-skills-input-container">
+                    <!-- Chip tags inserted by JS -->
+                    <input type="text" id="profile-skill-tag-input" placeholder="Type skill & press Enter...">
+                  </div>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 7. SETTINGS VIEW -->
+        <section class="view-section" id="view-settings">
+          <div style="margin-bottom: 24px;">
+            <h2>System Settings</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">Manage visual layout configurations, import/export options, and backup backups.</p>
+          </div>
+
+          <div class="glass-card settings-list">
+            
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-title">Visual Styling Theme</span>
+                <span class="settings-desc">Switch between Premium Dark and Clean High Contrast Light themes.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settings-theme-switch">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-title">Export Vault Identity (Backup)</span>
+                <span class="settings-desc">Download a complete backup JSON containing files, milestones, profile details, and notes.</span>
+              </div>
+              <button class="btn btn-secondary" id="settings-export-btn">
+                <i data-lucide="download" style="display:inline-block; vertical-align:middle; width:16px; height:16px; margin-right:4px;"></i>
+                Export Backup JSON
+              </button>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-title">Restore Identity Data (Import)</span>
+                <span class="settings-desc">Upload a previously exported JSON backup file to overwrite your current identity store.</span>
+              </div>
+              <div>
+                <input type="file" id="settings-import-input" style="display:none;" accept=".json">
+                <button class="btn btn-secondary" id="settings-import-btn">
+                  <i data-lucide="upload" style="display:inline-block; vertical-align:middle; width:16px; height:16px; margin-right:4px;"></i>
+                  Import Backup JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-item" style="border-top: 1px solid rgba(239, 68, 68, 0.15);">
+              <div class="settings-info">
+                <span class="settings-title" style="color: var(--danger);">Reset Vault Database</span>
+                <span class="settings-desc">Irreversibly wipe all data in local storage and rebuild the default mock student dataset.</span>
+              </div>
+              <button class="btn" style="background: rgba(239, 68, 68, 0.15); color: var(--danger);" id="settings-reset-btn">
+                <i data-lucide="trash-2" style="display:inline-block; vertical-align:middle; width:16px; height:16px; margin-right:4px;"></i>
+                Wipe & Reset Data
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER PANEL FOR DOCUMENT VIEW -->
+  <div class="drawer-overlay" id="doc-drawer-overlay"></div>
+  <div class="drawer-panel" id="doc-drawer-panel">
+    <div class="drawer-header">
+      <h3 class="drawer-title" id="drawer-doc-title">Document Inspector</h3>
+      <button class="btn-circle" id="drawer-close-btn" style="width:32px; height:32px;"><i data-lucide="x"></i></button>
+    </div>
+    <div class="drawer-body">
+      <!-- File representation preview block -->
+      <div class="preview-placeholder-box" id="drawer-preview-box">
+        <i data-lucide="file-text" style="width: 48px; height: 48px; margin-bottom: 8px;"></i>
+        <span id="drawer-preview-filename" style="font-size: 0.85rem; font-weight: 600;">document.pdf</span>
+      </div>
+
+      <div class="form-group">
+        <label for="drawer-input-title">Document Name</label>
+        <input type="text" id="drawer-input-title" class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label for="drawer-select-category">Category</label>
+        <select id="drawer-select-category" class="form-select">
+          <option value="Resume">Resume</option>
+          <option value="Projects">Projects</option>
+          <option value="Certifications">Certifications</option>
+          <option value="Internships">Internships</option>
+          <option value="Academics">Academics</option>
+          <option value="Achievements">Achievements</option>
+          <option value="Portfolio">Portfolio</option>
+          <option value="Research">Research</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Tags (Press Enter to add)</label>
+        <div class="tags-input-container" id="drawer-tags-container">
+          <!-- Chips drawn dynamically -->
+          <input type="text" id="drawer-tag-input" placeholder="Add tag...">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="drawer-textarea-notes">Identity Vault Notes</label>
+        <textarea id="drawer-textarea-notes" class="form-textarea" rows="5" placeholder="Add details or context relating to this achievement (auto-saves)..."></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; font-size:0.8rem; color:var(--text-muted); border-top:1px solid var(--glass-border); padding-top:16px;">
+        <div>
+          <span>Size: </span><span id="drawer-info-size" style="color:var(--text-secondary); font-weight:600;">0 KB</span>
+        </div>
+        <div>
+          <span>Uploaded: </span><span id="drawer-info-date" style="color:var(--text-secondary); font-weight:600;">2026-07-30</span>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+        <button class="btn btn-secondary" id="drawer-download-btn" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+          <i data-lucide="download" style="width:16px; height:16px;"></i> Download
+        </button>
+        <button class="btn" style="background: rgba(239, 68, 68, 0.15); color: var(--danger); display:flex; align-items:center; justify-content:center; gap:8px;" id="drawer-delete-btn">
+          <i data-lucide="trash" style="width:16px; height:16px;"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD MILESTONE MODAL -->
+  <div class="modal-overlay" id="milestone-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Create Milestone</h3>
+        <button class="btn-circle" id="milestone-modal-close" style="width:32px; height:32px;"><i data-lucide="x"></i></button>
+      </div>
+      <form id="milestone-form" onsubmit="event.preventDefault();">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+          <div class="form-group">
+            <label for="milestone-input-year">Year</label>
+            <input type="number" id="milestone-input-year" class="form-input" min="2000" max="2100" required>
+          </div>
+          <div class="form-group">
+            <label for="milestone-input-month">Month</label>
+            <select id="milestone-input-month" class="form-select">
+              <option value="January">January</option>
+              <option value="February">February</option>
+              <option value="March">March</option>
+              <option value="April">April</option>
+              <option value="May">May</option>
+              <option value="June">June</option>
+              <option value="July">July</option>
+              <option value="August">August</option>
+              <option value="September">September</option>
+              <option value="October">October</option>
+              <option value="November">November</option>
+              <option value="December">December</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="milestone-input-title">Milestone Title</label>
+          <input type="text" id="milestone-input-title" class="form-input" placeholder="e.g. Completed Stanford ML Research" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="milestone-input-category">Type / Category</label>
+          <select id="milestone-input-category" class="form-select">
+            <option value="Academics">Academics</option>
+            <option value="Projects">Projects</option>
+            <option value="Certifications">Certifications</option>
+            <option value="Internships">Internships</option>
+            <option value="Portfolio">Portfolio</option>
+            <option value="Research">Research</option>
+            <option value="Achievements">Achievements</option>
+            <option value="Career Goal">Career Goal</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="milestone-input-desc">Milestone Description</label>
+          <textarea id="milestone-input-desc" class="form-textarea" rows="3" placeholder="Provide background summary details..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="milestone-input-doc">Link Associated Document (Optional)</label>
+          <select id="milestone-input-doc" class="form-select">
+            <option value="">-- No Attached Vault Document --</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="milestone-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="milestone-modal-submit">Create Milestone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRINTABLE RESUME VIEW -->
+  <div id="resume-print-area">
+    <div class="print-header">
+      <div>
+        <h1 class="print-name" id="print-name-field">Alex Mercer</h1>
+        <h2 class="print-title" id="print-goal-field">Machine Learning Engineer Target</h2>
+      </div>
+      <div class="print-contacts">
+        <span id="print-email-field">alex.mercer@gmail.com</span>
+        <span id="print-college-field">Stanford University</span>
+        <span id="print-dept-field">Computer Science Dept</span>
+        <span id="print-github-field">github.com/alexmercer</span>
+      </div>
+    </div>
+
+    <div class="print-section">
+      <h3 class="print-section-title">Professional Summary</h3>
+      <p class="print-summary" id="print-summary-field">Intelligent Digital Identity Resume compiles achievements, milestones, and credentials verified in PersonaAI Vault.</p>
+    </div>
+
+    <div class="print-section">
+      <h3 class="print-section-title">Verified Core Competencies</h3>
+      <div class="print-skills-grid" id="print-skills-grid">
+        <!-- Skill tags inserted here -->
+      </div>
+    </div>
+
+    <div class="print-section">
+      <h3 class="print-section-title">Key Milestones & Journey History</h3>
+      <div id="print-milestones-list">
+        <!-- Milestone list elements formatted for PDF -->
+      </div>
+    </div>
+  </div>
+
+  <!-- -------------------------------------------------------------
+       JAVASCRIPT ARCHITECTURE & MODULE CLASSES
+       ------------------------------------------------------------- -->
+  <script>
+    // Global Constants
+    const SCHEMA_VERSION = '1.0';
+
+    /* =============================================================
+       1. STORAGE MANAGER CLASS
+       ============================================================= */
+    class StorageManager {
+      constructor() {
+        this.prefix = 'persona_ai_';
+      }
+
+      init() {
+        if (!localStorage.getItem(this.prefix + 'installed')) {
+          this.loadDefaultMockData();
+        }
+      }
+
+      getData(key) {
+        try {
+          const item = localStorage.getItem(this.prefix + key);
+          return item ? JSON.parse(item) : null;
+        } catch(e) {
+          console.error("Storage read error: ", e);
+          return null;
+        }
+      }
+
+      saveData(key, value) {
+        try {
+          localStorage.setItem(this.prefix + key, JSON.stringify(value));
+        } catch(e) {
+          console.error("Storage write error: ", e);
+          throw new Error("Quota exceeded or invalid JSON database.");
+        }
+      }
+
+      resetData() {
+        localStorage.clear();
+        this.loadDefaultMockData();
+      }
+
+      loadDefaultMockData() {
+        // Mock User Details
+        const defaultProfile = {
+          name: "Alex Mercer",
+          college: "Stanford University",
+          dept: "Computer Science",
+          email: "alex.mercer@stanford.edu",
+          linkedin: "https://linkedin.com/in/alexmercer-mock",
+          github: "https://github.com/alexmercer-mock",
+          portfolio: "https://alexmercer.ai",
+          goal: "Machine Learning Research Engineer at an AI Lab",
+          skills: ["Python", "PyTorch", "JavaScript", "React", "SQL", "Git", "Machine Learning", "Natural Language Processing", "Algorithms"],
+          avatar: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%237c3aed'/><text x='50%' y='55%' font-family='sans-serif' font-size='32' fill='white' text-anchor='middle' dominant-baseline='middle'>AM</text></svg>"
+        };
+
+        // Mock Documents
+        const defaultDocs = [
+          {
+            id: "doc-1",
+            title: "Alex_Mercer_Resume_2026.pdf",
+            category: "Resume",
+            size: 245 * 1024, // 245 KB
+            uploadDate: "2026-03-12",
+            tags: ["Resume", "Machine Learning", "Python"],
+            notes: "My primary resume updated for Machine Learning placements and general application submissions.",
+            favorite: true,
+            content: "BASE64_MOCK_PDF_CONTENTS"
+          },
+          {
+            id: "doc-2",
+            title: "Stanford_Transcript_Sem6.pdf",
+            category: "Academics",
+            size: 850 * 1024,
+            uploadDate: "2026-06-15",
+            tags: ["Stanford", "Grades", "Academics"],
+            notes: "Official transcripts for Semester 6. Current GPA: 3.92/4.00. Key subjects: Deep Learning, Advanced Algorithms.",
+            favorite: false,
+            content: "BASE64_MOCK_PDF_CONTENTS"
+          },
+          {
+            id: "doc-3",
+            title: "PyTorch_Neural_Networks_Cert.pdf",
+            category: "Certifications",
+            size: 1.2 * 1024 * 1024, // 1.2 MB
+            uploadDate: "2024-11-20",
+            tags: ["PyTorch", "Certifications", "Machine Learning"],
+            notes: "Deep learning fundamentals certificate focusing on Convolutional Networks and LSTM architecture.",
+            favorite: true,
+            content: "BASE64_MOCK_PDF_CONTENTS"
+          },
+          {
+            id: "doc-4",
+            title: "Text_Summarizer_Research_Report.docx",
+            category: "Research",
+            size: 1.1 * 1024 * 1024,
+            uploadDate: "2025-04-18",
+            tags: ["Python", "Natural Language Processing", "PyTorch"],
+            notes: "Research paper on implementing BERT model optimizations for extractive and abstractive paragraph summarization.",
+            favorite: false,
+            content: "BASE64_MOCK_PDF_CONTENTS"
+          },
+          {
+            id: "doc-5",
+            title: "Meta_Research_Offer_Letter.pdf",
+            category: "Internships",
+            size: 450 * 1024,
+            uploadDate: "2025-10-02",
+            tags: ["Meta", "Internships", "Machine Learning"],
+            notes: "Official offer letter for summer research internship role at Meta AI Research Lab, Menlo Park.",
+            favorite: true,
+            content: "BASE64_MOCK_PDF_CONTENTS"
+          },
+          {
+            id: "doc-6",
+            title: "Portfolio_Web_Link.url",
+            category: "Portfolio",
+            size: 54,
+            uploadDate: "2025-01-10",
+            tags: ["Portfolio", "JavaScript", "React"],
+            notes: "Direct link to interactive React web portfolio hosted on Vercel.",
+            favorite: false,
+            content: "https://alexmercer.ai"
+          }
+        ];
+
+        // Mock Timeline Milestones
+        const defaultMilestones = [
+          {
+            id: "mile-1",
+            year: 2022,
+            month: "September",
+            title: "Enrolled at Stanford University",
+            category: "Academics",
+            desc: "Began Bachelor of Science in Computer Science with focus on Artificial Intelligence tracks.",
+            docId: "doc-2"
+          },
+          {
+            id: "mile-2",
+            year: 2024,
+            month: "November",
+            title: "Deep Learning Neural Networks Cert",
+            category: "Certifications",
+            desc: "Completed extensive neural network development coursework validating neural networks implementations.",
+            docId: "doc-3"
+          },
+          {
+            id: "mile-3",
+            year: 2025,
+            month: "April",
+            title: "Completed NLP Research Project",
+            category: "Projects",
+            desc: "Designed and implemented text summarizes using optimized encoder models.",
+            docId: "doc-4"
+          },
+          {
+            id: "mile-4",
+            year: 2025,
+            month: "October",
+            title: "Accepted Internship Offer at Meta",
+            category: "Internships",
+            desc: "Joined Meta AI team as Research Engineer Intern to optimize distributed transformer training pipelines.",
+            docId: "doc-5"
+          },
+          {
+            id: "mile-5",
+            year: 2026,
+            month: "January",
+            title: "Launched Personal Portfolio",
+            category: "Portfolio",
+            desc: "Showcased AI projects, skills and digital credentials live to web recruiters.",
+            docId: "doc-6"
+          }
+        ];
+
+        const defaultActivity = [
+          { date: "2026-07-28", desc: "Viewed identity dashboard analytics" },
+          { date: "2026-07-29", desc: "Updated profile bio information details" },
+          { date: "2026-07-30", desc: "Database initialized successfully" }
+        ];
+
+        this.saveData('profile', defaultProfile);
+        this.saveData('documents', defaultDocs);
+        this.saveData('milestones', defaultMilestones);
+        this.saveData('activities', defaultActivity);
+        this.saveData('installed', true);
+        this.saveData('theme', 'dark');
+      }
+    }
+
+
+    /* =============================================================
+       2. AI AUTO CATEGORIZATION ENGINE
+       ============================================================= */
+    class CategoryEngine {
+      static categories = {
+        Resume: ["resume", "cv", "vitae", "profile"],
+        Certifications: ["cert", "course", "udemy", "coursera", "license", "badge", "credential"],
+        Projects: ["project", "code", "app", "source", "hackathon", "build", "git", "repo"],
+        Internships: ["intern", "letter", "training", "experience", "placement", "offer", "contract"],
+        Academics: ["transcript", "gpa", "exam", "grade", "syllabus", "coursework", "marksheet", "report"],
+        Achievements: ["award", "prize", "win", "medal", "first", "rank", "competition", "scholarship"],
+        Portfolio: ["portfolio", "behance", "dribbble", "website", "design", "github"],
+        Research: ["paper", "research", "thesis", "journal", "abstract", "conference", "ieee"],
+        Other: []
+      };
+
+      static autoCategorize(filename) {
+        const name = filename.toLowerCase();
+        
+        for (const [category, keywords] of Object.entries(this.categories)) {
+          if (category === 'Other') continue;
+          for (const word of keywords) {
+            if (name.includes(word)) {
+              return category;
+            }
+          }
+        }
+        return "Other";
+      }
+
+      static getTagsFromKeywords(filename, category) {
+        const tags = [category];
+        const name = filename.toLowerCase();
+        
+        const commonSkills = ["python", "javascript", "react", "pytorch", "tensorflow", "java", "sql", "git", "nlp", "ml", "css", "html", "node", "django", "aws", "docker"];
+        for (const skill of commonSkills) {
+          if (name.includes(skill)) {
+            tags.push(skill.charAt(0).toUpperCase() + skill.slice(1));
+          }
+        }
+        return [...new Set(tags)];
+      }
+    }
+
+
+    /* =============================================================
+       3. RELATIONSHIP ENGINE (KNOWLEDGE GRAPH)
+       ============================================================= */
+    class RelationshipEngine {
+      static buildGraph(profile, documents, milestones) {
+        const nodes = [];
+        const links = [];
+        
+        // 1. Add Profile Central Node
+        nodes.push({
+          id: "node-identity",
+          label: profile.name,
+          type: "identity",
+          radius: 28,
+          color: "#7c3aed"
+        });
+
+        // 2. Add Career Goal Node
+        if (profile.goal) {
+          nodes.push({
+            id: "node-goal",
+            label: "Goal: " + profile.goal,
+            type: "goal",
+            radius: 24,
+            color: "#3b82f6"
+          });
+          
+          links.push({
+            source: "node-identity",
+            target: "node-goal",
+            value: 2
+          });
+        }
+
+        // 3. Add Skill Nodes
+        const skillNodeMap = new Map();
+        if (profile.skills) {
+          profile.skills.forEach(skill => {
+            const id = "skill-" + skill.toLowerCase().replace(/\s+/g, '-');
+            nodes.push({
+              id: id,
+              label: skill,
+              type: "skill",
+              radius: 18,
+              color: "#10b981"
+            });
+            skillNodeMap.set(skill.toLowerCase(), id);
+            
+            // Connect central identity to skills
+            links.push({
+              source: "node-identity",
+              target: id,
+              value: 1
+            });
+
+            // Connect skills to Career Goal
+            if (profile.goal) {
+              links.push({
+                source: id,
+                target: "node-goal",
+                value: 1
+              });
+            }
+          });
+        }
+
+        // 4. Add Document Nodes
+        const docNodeMap = new Map();
+        if (documents) {
+          documents.forEach(doc => {
+            const id = "doc-" + doc.id;
+            nodes.push({
+              id: id,
+              label: doc.title,
+              type: "document",
+              radius: 16,
+              color: "#fb7185",
+              data: doc
+            });
+            docNodeMap.set(doc.id, id);
+
+            // Connect documents to primary skill tags
+            if (doc.tags) {
+              doc.tags.forEach(tag => {
+                const tagLower = tag.toLowerCase();
+                if (skillNodeMap.has(tagLower)) {
+                  links.push({
+                    source: id,
+                    target: skillNodeMap.get(tagLower),
+                    value: 2
+                  });
+                }
+              });
+            }
+          });
+        }
+
+        // 5. Add Milestones Nodes
+        if (milestones) {
+          milestones.forEach(mile => {
+            const id = "mile-" + mile.id;
+            nodes.push({
+              id: id,
+              label: mile.title,
+              type: "milestone",
+              radius: 16,
+              color: "#f59e0b",
+              data: mile
+            });
+
+            // Connect milestone to Central Identity
+            links.push({
+              source: "node-identity",
+              target: id,
+              value: 1.5
+            });
+
+            // Connect milestone to referenced document
+            if (mile.docId && docNodeMap.has(mile.docId)) {
+              links.push({
+                source: id,
+                target: docNodeMap.get(mile.docId),
+                value: 2
+              });
+            }
+          });
+        }
+
+        return { nodes, links };
+      }
+    }
+
+
+    /* =============================================================
+       4. SMART NATURAL LANGUAGE SEARCH ENGINE
+       ============================================================= */
+    class SearchEngine {
+      constructor(storageManager) {
+        this.storageManager = storageManager;
+      }
+
+      search(query) {
+        const term = query.toLowerCase().trim();
+        const docs = this.storageManager.getData('documents') || [];
+        const milestones = this.storageManager.getData('milestones') || [];
+        
+        if (!term) return { docs, milestones };
+
+        // Smart Category parsing
+        const isCertSearch = term.includes("certificate") || term.includes("cert") || term.includes("certification");
+        const isProjectSearch = term.includes("project") || term.includes("app") || term.includes("code");
+        const isInternshipSearch = term.includes("intern") || term.includes("experience") || term.includes("work");
+        const isResumeSearch = term.includes("resume") || term.includes("cv");
+        const isAcademicsSearch = term.includes("transcript") || term.includes("academic") || term.includes("grade") || term.includes("college");
+        const isFavoriteSearch = term.includes("favorite") || term.includes("fav") || term.includes("pinned") || term.includes("starred");
+        
+        // Year extraction
+        const yearMatch = term.match(/\b(20\d{2})\b/);
+        const searchYear = yearMatch ? parseInt(yearMatch[1]) : null;
+
+        // Perform Document filter
+        const filteredDocs = docs.filter(doc => {
+          if (isFavoriteSearch && !doc.favorite) return false;
+          if (isCertSearch && doc.category !== 'Certifications') return false;
+          if (isProjectSearch && doc.category !== 'Projects') return false;
+          if (isInternshipSearch && doc.category !== 'Internships') return false;
+          if (isResumeSearch && doc.category !== 'Resume') return false;
+          if (isAcademicsSearch && doc.category !== 'Academics') return false;
+          
+          if (searchYear) {
+            const docYear = doc.uploadDate.split('-')[0];
+            if (docYear !== searchYear.toString()) return false;
+          }
+
+          // String matching
+          return (
+            doc.title.toLowerCase().includes(term) ||
+            doc.category.toLowerCase().includes(term) ||
+            doc.tags.some(t => t.toLowerCase().includes(term)) ||
+            (doc.notes && doc.notes.toLowerCase().includes(term))
+          );
+        });
+
+        // Perform Milestones filter
+        const filteredMilestones = milestones.filter(mile => {
+          if (searchYear && mile.year !== searchYear) return false;
+          
+          return (
+            mile.title.toLowerCase().includes(term) ||
+            mile.desc.toLowerCase().includes(term) ||
+            mile.category.toLowerCase().includes(term)
+          );
+        });
+
+        return { docs: filteredDocs, milestones: filteredMilestones };
+      }
+    }
+
+
+    /* =============================================================
+       5. ANALYTICS ENGINE
+       ============================================================= */
+    class AnalyticsEngine {
+      static calculateCareerReadiness(profile, documents, milestones) {
+        let score = 0;
+        const details = [];
+
+        // 1. Profile Setup (Max 25%)
+        if (profile.name && profile.name !== "Guest Profile") { score += 5; details.push("Profile Name configured (+5%)"); }
+        if (profile.college) { score += 5; details.push("College details set (+5%)"); }
+        if (profile.goal) { score += 10; details.push("Career Goal objective set (+10%)"); }
+        if (profile.avatar && !profile.avatar.includes("data:image/svg")) { score += 5; details.push("Profile Photo uploaded (+5%)"); }
+
+        // 2. Documents Uploads (Max 25%)
+        if (documents && documents.length > 0) {
+          const uniqueCats = new Set(documents.map(d => d.category));
+          const numCats = uniqueCats.size;
+          const docPoints = Math.min(25, numCats * 6);
+          score += docPoints;
+          details.push(`Uploaded files in ${numCats} categories (+${docPoints}%)`);
+        }
+
+        // 3. Skills setup (Max 20%)
+        if (profile.skills && profile.skills.length > 0) {
+          const skillPoints = Math.min(20, profile.skills.length * 2);
+          score += skillPoints;
+          details.push(`Added ${profile.skills.length} core profile skills (+${skillPoints}%)`);
+        }
+
+        // 4. Milestone Journeys (Max 20%)
+        if (milestones && milestones.length > 0) {
+          const milePoints = Math.min(20, milestones.length * 4);
+          score += milePoints;
+          details.push(`Identified ${milestones.length} career milestones (+${milePoints}%)`);
+        }
+
+        // 5. Stars / Pins (Max 10%)
+        if (documents && documents.some(d => d.favorite)) {
+          score += 10;
+          details.push("Starred favorite credentials (+10%)");
+        }
+
+        return { score, details };
+      }
+
+      static getSkillsDistribution(profile, documents) {
+        const skillsCount = {};
+        if (profile.skills) {
+          profile.skills.forEach(s => skillsCount[s] = 1);
+        }
+
+        if (documents) {
+          documents.forEach(doc => {
+            if (doc.tags) {
+              doc.tags.forEach(tag => {
+                if (skillsCount[tag] !== undefined) {
+                  skillsCount[tag] += 2; // Extra weight if proven by documents
+                }
+              });
+            }
+          });
+        }
+        return skillsCount;
+      }
+    }
+
+
+    /* =============================================================
+       6. UI / VIEW MANAGER CLASS (MAIN CONTROLLER)
+       ============================================================= */
+    class UIManager {
+      constructor() {
+        this.storage = new StorageManager();
+        this.storage.init();
+        
+        this.searchEngine = new SearchEngine(this.storage);
+        this.activeTab = 'dashboard';
+        
+        // Knowledge Graph Engine details
+        this.graphEngine = null;
+        this.selectedDoc = null;
+        this.layoutMode = 'grid';
+
+        // Bind events
+        this.initDOM();
+        this.initTheme();
+        this.renderAll();
+      }
+
+      initDOM() {
+        // App elements
+        this.loadingScreen = document.getElementById('loading-screen');
+        this.toastContainer = document.getElementById('toast-container');
+        this.themeToggleBtn = document.getElementById('theme-toggle-btn');
+        this.voiceSearchBtn = document.getElementById('voice-search-btn');
+        
+        // Navigation clicks
+        document.querySelectorAll('.nav-item').forEach(item => {
+          item.addEventListener('click', (e) => {
+            const target = item.getAttribute('data-target');
+            this.switchTab(target);
+          });
+        });
+
+        // Quick Actions
+        document.getElementById('quick-upload-trigger').addEventListener('click', () => this.switchTab('vault'));
+        document.getElementById('action-upload').addEventListener('click', () => this.switchTab('vault'));
+        document.getElementById('action-milestone').addEventListener('click', () => this.openMilestoneModal());
+        document.getElementById('action-graph').addEventListener('click', () => this.switchTab('graph'));
+        document.getElementById('action-resume-pdf').addEventListener('click', () => this.exportResumePDF());
+        document.getElementById('mini-profile-trigger').addEventListener('click', () => this.switchTab('profile'));
+
+        // Search Input listeners
+        this.searchInput = document.getElementById('search-input');
+        this.searchDropdown = document.getElementById('search-dropdown');
+        this.searchInput.addEventListener('input', (e) => this.handleSearchInput(e.target.value));
+        this.searchInput.addEventListener('focus', () => this.showSearchDropdown());
+        
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.search-wrapper')) {
+            this.searchDropdown.classList.remove('active');
+          }
+        });
+
+        // Vault View Listeners
+        this.vaultLayoutGridBtn = document.getElementById('vault-layout-grid-btn');
+        this.vaultLayoutListBtn = document.getElementById('vault-layout-list-btn');
+        this.vaultLayoutGridBtn.addEventListener('click', () => this.changeVaultLayout('grid'));
+        this.vaultLayoutListBtn.addEventListener('click', () => this.changeVaultLayout('list'));
+
+        const uploadZone = document.getElementById('vault-upload-zone');
+        const fileInput = document.getElementById('vault-file-input');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          uploadZone.classList.remove('dragover');
+          this.handleFileUpload(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', (e) => {
+          this.handleFileUpload(e.target.files);
+        });
+
+        // Vault Filter Chips
+        document.querySelectorAll('#vault-category-filters .filter-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            document.querySelectorAll('#vault-category-filters .filter-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            this.renderDocuments(chip.getAttribute('data-category'));
+          });
+        });
+
+        // Drawer Event Listeners
+        this.drawerOverlay = document.getElementById('doc-drawer-overlay');
+        this.drawerPanel = document.getElementById('doc-drawer-panel');
+        document.getElementById('drawer-close-btn').addEventListener('click', () => this.closeDrawer());
+        this.drawerOverlay.addEventListener('click', () => this.closeDrawer());
+        
+        // Drawer content auto-save
+        document.getElementById('drawer-input-title').addEventListener('change', (e) => this.saveSelectedDocDetails('title', e.target.value));
+        document.getElementById('drawer-select-category').addEventListener('change', (e) => this.saveSelectedDocDetails('category', e.target.value));
+        document.getElementById('drawer-textarea-notes').addEventListener('change', (e) => this.saveSelectedDocDetails('notes', e.target.value));
+        
+        // Tags Input in Drawer
+        this.drawerTagInput = document.getElementById('drawer-tag-input');
+        this.drawerTagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.value.trim()) {
+            this.addTagToSelectedDoc(e.target.value.trim());
+            e.target.value = '';
+          }
+        });
+
+        // Download/Delete from Drawer
+        document.getElementById('drawer-download-btn').addEventListener('click', () => this.downloadSelectedDoc());
+        document.getElementById('drawer-delete-btn').addEventListener('click', () => this.deleteSelectedDoc());
+
+        // Journey Milestones triggers
+        document.getElementById('add-milestone-trigger').addEventListener('click', () => this.openMilestoneModal());
+        this.milestoneModal = document.getElementById('milestone-modal');
+        document.getElementById('milestone-modal-close').addEventListener('click', () => this.closeMilestoneModal());
+        document.getElementById('milestone-modal-cancel').addEventListener('click', () => this.closeMilestoneModal());
+        
+        this.milestoneForm = document.getElementById('milestone-form');
+        this.milestoneForm.addEventListener('submit', (e) => this.handleMilestoneSubmit(e));
+
+        // Profile Form Triggers
+        document.getElementById('avatar-edit-click').addEventListener('click', () => document.getElementById('profile-avatar-input').click());
+        document.getElementById('profile-avatar-input').addEventListener('change', (e) => this.handleAvatarChange(e));
+        document.getElementById('save-profile-btn').addEventListener('click', () => this.saveProfileIdentity());
+        
+        // Skills Tags inside Profile view
+        this.profileSkillInput = document.getElementById('profile-skill-tag-input');
+        this.profileSkillInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.value.trim()) {
+            this.addProfileSkill(e.target.value.trim());
+            e.target.value = '';
+          }
+        });
+
+        // Graph controls
+        document.getElementById('graph-zoom-in').addEventListener('click', () => this.zoomGraph(1.2));
+        document.getElementById('graph-zoom-out').addEventListener('click', () => this.zoomGraph(0.8));
+        document.getElementById('graph-zoom-fit').addEventListener('click', () => this.fitGraph());
+        document.getElementById('graph-reset-physics').addEventListener('click', () => this.resetGraphPhysics());
+
+        // Settings View binds
+        this.themeSwitch = document.getElementById('settings-theme-switch');
+        this.themeSwitch.addEventListener('change', (e) => this.toggleTheme(e.target.checked ? 'light' : 'dark'));
+        document.getElementById('settings-export-btn').addEventListener('click', () => this.exportIdentityJSON());
+        document.getElementById('settings-import-btn').addEventListener('click', () => document.getElementById('settings-import-input').click());
+        document.getElementById('settings-import-input').addEventListener('change', (e) => this.importIdentityJSON(e));
+        document.getElementById('settings-reset-btn').addEventListener('click', () => this.wipeAndResetIdentity());
+
+        // Hide Splash Screen
+        setTimeout(() => {
+          this.loadingScreen.classList.add('fade-out');
+        }, 1000);
+
+        // Voice Search setup
+        this.initVoiceSearch();
+      }
+
+      /* Theme Configuration */
+      initTheme() {
+        const theme = this.storage.getData('theme') || 'dark';
+        this.toggleTheme(theme);
+      }
+
+      toggleTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        this.storage.saveData('theme', theme);
+        this.themeSwitch.checked = (theme === 'light');
+        
+        const moon = document.getElementById('theme-icon-moon');
+        const sun = document.getElementById('theme-icon-sun');
+        if (theme === 'light') {
+          moon.style.display = 'none';
+          sun.style.display = 'block';
+        } else {
+          moon.style.display = 'block';
+          sun.style.display = 'none';
+        }
+      }
+
+      /* View transitions */
+      switchTab(tabId) {
+        this.activeTab = tabId;
+        
+        // Handle nav active css styles
+        document.querySelectorAll('.nav-item').forEach(item => {
+          if (item.getAttribute('data-target') === tabId) {
+            item.classList.add('active');
+          } else {
+            item.classList.remove('active');
+          }
+        });
+
+        // Hide and show sections
+        document.querySelectorAll('.view-section').forEach(sec => {
+          if (sec.id === `view-${tabId}`) {
+            sec.classList.add('active');
+          } else {
+            sec.classList.remove('active');
+          }
+        });
+
+        this.showToast(`Navigated to ${tabId.charAt(0).toUpperCase() + tabId.slice(1)}`, 'info');
+
+        // Specific View initialization logic
+        if (tabId === 'graph') {
+          this.initKnowledgeGraph();
+        }
+        
+        this.renderAll();
+      }
+
+      /* Core Render caller */
+      renderAll() {
+        this.renderMiniProfile();
+        
+        const docs = this.storage.getData('documents') || [];
+        const milestones = this.storage.getData('milestones') || [];
+        
+        document.getElementById('badge-doc-count').textContent = docs.length;
+        document.getElementById('badge-milestones-count').textContent = milestones.length;
+
+        // Route calls based on tab
+        if (this.activeTab === 'dashboard') {
+          this.renderDashboard();
+        } else if (this.activeTab === 'vault') {
+          const activeCat = document.querySelector('#vault-category-filters .filter-chip.active').getAttribute('data-category');
+          this.renderDocuments(activeCat);
+        } else if (this.activeTab === 'journey') {
+          this.renderJourneyTimeline();
+        } else if (this.activeTab === 'insights') {
+          this.renderAnalyticsInsights();
+        } else if (this.activeTab === 'profile') {
+          this.renderProfileEditor();
+        }
+      }
+
+      /* -------------------------------------------------------------
+         UI POPULATION MODULES
+         ------------------------------------------------------------- */
+
+      renderMiniProfile() {
+        const profile = this.storage.getData('profile');
+        if (profile) {
+          document.getElementById('mini-avatar').src = profile.avatar;
+          document.getElementById('mini-name').textContent = profile.name;
+          document.getElementById('mini-college').textContent = profile.college;
+          
+          document.getElementById('welcome-title').innerHTML = `Welcome back, <span style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${profile.name}</span>`;
+        }
+      }
+
+      renderDashboard() {
+        const profile = this.storage.getData('profile') || {};
+        const docs = this.storage.getData('documents') || [];
+        const milestones = this.storage.getData('milestones') || [];
+
+        // Dynamic counts
+        document.getElementById('stat-docs').textContent = docs.length;
+        document.getElementById('stat-skills').textContent = profile.skills ? profile.skills.length : 0;
+        document.getElementById('stat-milestones').textContent = milestones.length;
+        document.getElementById('stat-favorites').textContent = docs.filter(d => d.favorite).length;
+
+        // Readiness score updates
+        const readiness = AnalyticsEngine.calculateCareerReadiness(profile, docs, milestones);
+        document.getElementById('readiness-gauge-text').textContent = `${readiness.score}%`;
+        
+        // Gauge stroke-dashoffset animation
+        const circle = document.getElementById('readiness-gauge-bar');
+        const circumference = 2 * Math.PI * 60; // 377
+        const offset = circumference - (readiness.score / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+
+        // Change readiness description
+        let textSummary = '';
+        let adviceStep = '';
+        if (readiness.score < 40) {
+          textSummary = 'Start populating your vault with credentials and fill out your career bio details to evaluate readiness.';
+          adviceStep = 'Define your target career goal in Profile tab';
+        } else if (readiness.score < 75) {
+          textSummary = 'You are making steady progress! Upload additional certificates and map skills to milestones to increase metrics.';
+          adviceStep = 'Add skill tags to your uploaded certificates';
+        } else {
+          textSummary = 'Excellent identity profile completeness! Your vault and milestone maps highlight high professional alignment.';
+          adviceStep = 'Export digital resume PDF for target applications';
+        }
+        document.getElementById('readiness-summary-text').textContent = textSummary;
+        document.getElementById('readiness-next-step').querySelector('span').textContent = adviceStep;
+
+        // Render Recent Activity Feed
+        const feeds = this.storage.getData('activities') || [];
+        const feedList = document.getElementById('activity-feed-list');
+        feedList.innerHTML = '';
+        
+        feeds.slice().reverse().forEach(act => {
+          const item = document.createElement('div');
+          item.className = 'activity-item';
+          item.innerHTML = `
+            <div class="activity-dot"><i data-lucide="clock" style="width: 14px; height: 14px;"></i></div>
+            <div class="activity-info">
+              <span class="activity-desc">${act.desc}</span>
+              <span class="activity-time">${act.date}</span>
+            </div>
+          `;
+          feedList.appendChild(item);
+        });
+
+        // Draw Dashboard Activity Line Chart (Custom SVG Chart)
+        this.renderActivityChart(docs, milestones);
+
+        lucide.createIcons();
+      }
+
+      /* Custom Interactive SVG Line Chart representing uploads timeline */
+      renderActivityChart(docs, milestones) {
+        const chartWrapper = document.getElementById('line-chart-wrapper');
+        chartWrapper.innerHTML = '';
+
+        // Synthesize monthly aggregates for current year 2026
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const values = Array(12).fill(0);
+
+        docs.forEach(doc => {
+          const m = parseInt(doc.uploadDate.split('-')[1]) - 1;
+          if (m >= 0 && m < 12) values[m] += 1;
+        });
+
+        milestones.forEach(mile => {
+          const monthMap = { "January": 0, "February": 1, "March": 2, "April": 3, "May": 4, "June": 5, "July": 6, "August": 7, "September": 8, "October": 9, "November": 10, "December": 11 };
+          const m = monthMap[mile.month];
+          if (m !== undefined) values[m] += 0.5; // Weight milestones
+        });
+
+        // Compute SVG Dimensions
+        const width = chartWrapper.clientWidth || 600;
+        const height = 220;
+        const padding = 35;
+        const chartW = width - padding * 2;
+        const chartH = height - padding * 2;
+
+        const maxVal = Math.max(...values, 4);
+
+        // Generate Path Points
+        let pointsPath = "";
+        let fillPath = `M ${padding} ${height - padding}`;
+
+        for (let i = 0; i < 12; i++) {
+          const x = padding + (i / 11) * chartW;
+          const y = height - padding - (values[i] / maxVal) * chartH;
+          
+          if (i === 0) {
+            pointsPath += `M ${x} ${y}`;
+          } else {
+            pointsPath += ` L ${x} ${y}`;
+          }
+          fillPath += ` L ${x} ${y}`;
+        }
+        fillPath += ` L ${padding + chartW} ${height - padding} Z`;
+
+        // Render SVG code
+        let svgCode = `
+          <svg width="100%" height="100%" viewBox="0 0 ${width} ${height}" style="overflow: visible;">
+            <defs>
+              <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent-primary)" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="var(--accent-primary)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+        `;
+
+        // Grid lines & labels
+        for (let i = 0; i <= 4; i++) {
+          const y = padding + (i / 4) * chartH;
+          const labelVal = Math.round(maxVal - (i / 4) * maxVal);
+          svgCode += `
+            <line x1="${padding}" y1="${y}" x2="${width - padding}" y2="${y}" stroke="var(--glass-border)" stroke-width="1"/>
+            <text x="${padding - 10}" y="${y + 4}" fill="var(--text-muted)" font-size="10" text-anchor="end">${labelVal}</text>
+          `;
+        }
+
+        // Horizontal month tags
+        for (let i = 0; i < 12; i += 2) {
+          const x = padding + (i / 11) * chartW;
+          svgCode += `
+            <text x="${x}" y="${height - 10}" fill="var(--text-muted)" font-size="10" text-anchor="middle">${months[i]}</text>
+          `;
+        }
+
+        // Draw Line Area Gradient Fill & Outline Line
+        svgCode += `
+          <path d="${fillPath}" fill="url(#chartGrad)" />
+          <path d="${pointsPath}" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round"/>
+        `;
+
+        // Draw Interactive circles
+        for (let i = 0; i < 12; i++) {
+          const x = padding + (i / 11) * chartW;
+          const y = height - padding - (values[i] / maxVal) * chartH;
+          svgCode += `
+            <circle cx="${x}" cy="${y}" r="4" fill="var(--bg-secondary)" stroke="var(--accent-secondary)" stroke-width="2" style="cursor: pointer;">
+              <title>${months[i]}: ${values[i]} database records</title>
+            </circle>
+          `;
+        }
+
+        svgCode += `</svg>`;
+        chartWrapper.innerHTML = svgCode;
+      }
+
+      /* Document rendering grid layout */
+      renderDocuments(category = 'all') {
+        const docsContainer = document.getElementById('docs-display-container');
+        docsContainer.innerHTML = '';
+        
+        // Show skeleton loading first
+        for (let i = 0; i < 3; i++) {
+          const skeleton = document.createElement('div');
+          skeleton.className = 'skeleton-card';
+          docsContainer.appendChild(skeleton);
+        }
+
+        setTimeout(() => {
+          docsContainer.innerHTML = '';
+          const docs = this.storage.getData('documents') || [];
+          const filtered = category === 'all' ? docs : docs.filter(d => d.category === category);
+
+          if (filtered.length === 0) {
+            docsContainer.innerHTML = `
+              <div style="grid-column: span 12; text-align: center; padding: 40px; color: var(--text-muted);">
+                <i data-lucide="folder-open" style="width: 48px; height: 48px; margin: 0 auto 12px auto; opacity: 0.5;"></i>
+                <p>No documents found in category "${category}"</p>
+              </div>
+            `;
+            lucide.createIcons();
+            return;
+          }
+
+          if (this.layoutMode === 'list') {
+            docsContainer.className = 'docs-list';
+          } else {
+            docsContainer.className = 'docs-grid';
+          }
+
+          filtered.forEach(doc => {
+            const card = document.createElement('div');
+            card.className = `glass-card doc-card ${this.layoutMode === 'list' ? 'list-layout' : ''}`;
+            
+            // Icon mapping
+            let iconName = "file-text";
+            if (doc.category === 'Certifications') iconName = "award";
+            else if (doc.category === 'Resume') iconName = "file-user";
+            else if (doc.category === 'Projects') iconName = "code-2";
+            else if (doc.category === 'Internships') iconName = "briefcase";
+            
+            const badgeClass = `cat-${doc.category.toLowerCase()}`;
+
+            card.innerHTML = `
+              <div class="doc-card-body">
+                <div class="doc-icon-wrapper">
+                  <i data-lucide="${iconName}"></i>
+                </div>
+                <div class="doc-info">
+                  <div class="doc-title-row">
+                    <span class="doc-title" title="${doc.title}">${doc.title}</span>
+                    <span class="badge-category ${badgeClass}">${doc.category}</span>
+                  </div>
+                  <div class="doc-meta">
+                    <span>${this.formatBytes(doc.size)}</span> • <span>${doc.uploadDate}</span>
+                  </div>
+                  <div class="doc-tags">
+                    ${doc.tags.map(t => `<span class="tag-badge">${t}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+              <div class="doc-card-footer">
+                <span style="font-size:0.75rem; color:var(--text-muted);">Notes available</span>
+                <div class="doc-actions">
+                  <button class="btn-action ${doc.favorite ? 'fav-active' : ''}" onclick="window.app.toggleDocFavorite('${doc.id}', event)">
+                    <i data-lucide="star" style="width: 16px; height: 16px; fill:${doc.favorite ? 'currentColor' : 'none'};"></i>
+                  </button>
+                  <button class="btn-action" onclick="window.app.openDocumentInspector('${doc.id}', event)">
+                    <i data-lucide="edit-3" style="width: 16px; height: 16px;"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+
+            // Double click inspector trigger
+            card.addEventListener('dblclick', () => {
+              this.openDocumentInspector(doc.id);
+            });
+            // Single click highlights detail or selection
+            card.querySelector('.doc-card-body').addEventListener('click', (e) => {
+              if (!e.target.closest('.btn-action')) {
+                this.openDocumentInspector(doc.id);
+              }
+            });
+
+            docsContainer.appendChild(card);
+          });
+
+          lucide.createIcons();
+        }, 300);
+      }
+
+      changeVaultLayout(mode) {
+        this.layoutMode = mode;
+        if (mode === 'list') {
+          this.vaultLayoutListBtn.classList.add('active');
+          this.vaultLayoutGridBtn.classList.remove('active');
+        } else {
+          this.vaultLayoutGridBtn.classList.add('active');
+          this.vaultLayoutListBtn.classList.remove('active');
+        }
+        this.renderAll();
+      }
+
+      /* Digital Milestone vertical timeline renderer */
+      renderJourneyTimeline() {
+        const wrapper = document.getElementById('timeline-nodes-wrapper');
+        wrapper.innerHTML = '';
+
+        const milestones = this.storage.getData('milestones') || [];
+        const docs = this.storage.getData('documents') || [];
+
+        if (milestones.length === 0) {
+          wrapper.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+              <i data-lucide="milestone" style="width: 48px; height: 48px; margin: 0 auto 12px auto; opacity: 0.5;"></i>
+              <p>No milestone checkpoints established. Click Add Milestone to begin tracking.</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        // Sort milestones chronologically
+        const monthOrder = { "January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6, "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12 };
+        const sortedMilestones = milestones.slice().sort((a, b) => {
+          if (a.year !== b.year) return a.year - b.year;
+          return monthOrder[a.month] - monthOrder[b.month];
+        });
+
+        sortedMilestones.forEach(mile => {
+          const node = document.createElement('div');
+          node.className = 'timeline-node';
+
+          // Get linked document details if matches
+          const matchedDoc = docs.find(d => d.id === mile.docId);
+          let linkHTML = "";
+          if (matchedDoc) {
+            linkHTML = `
+              <a href="#" class="timeline-card-doc-link" onclick="window.app.openDocumentInspector('${matchedDoc.id}', event)">
+                <i data-lucide="link" style="width:14px; height:14px;"></i>
+                Verified: ${matchedDoc.title}
+              </a>
+            `;
+          }
+
+          node.innerHTML = `
+            <div class="timeline-dot-wrapper">
+              <div class="timeline-dot">${mile.year}</div>
+              <div class="timeline-dot-month">${mile.month.substring(0, 3)}</div>
+            </div>
+            <div class="glass-card timeline-content-card">
+              <div class="timeline-card-header">
+                <span class="timeline-card-title">${mile.title}</span>
+                <span class="badge-category cat-${mile.category.toLowerCase()}">${mile.category}</span>
+              </div>
+              <p class="timeline-card-desc">${mile.desc}</p>
+              <div class="timeline-card-footer">
+                ${linkHTML}
+                <div style="display:flex; gap:8px; margin-left:auto;">
+                  <button class="btn-action" onclick="window.app.deleteMilestone('${mile.id}', event)"><i data-lucide="trash-2" style="width: 14px; height: 14px; color:var(--danger)"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+          wrapper.appendChild(node);
+        });
+
+        lucide.createIcons();
+      }
+
+      /* Analytics View Engine populator */
+      renderAnalyticsInsights() {
+        const profile = this.storage.getData('profile') || {};
+        const docs = this.storage.getData('documents') || [];
+        const milestones = this.storage.getData('milestones') || [];
+
+        // Radar chart skills distribution
+        const skillsCount = AnalyticsEngine.getSkillsDistribution(profile, docs);
+        this.renderSkillsRadarChart(skillsCount);
+
+        // Gap analysis benchmarks
+        const gapWrapper = document.getElementById('gap-analysis-list');
+        gapWrapper.innerHTML = '';
+
+        const goals = [
+          { title: "Define Career Objective", desc: "Setting a concrete target helps map optimal learning paths.", check: !!profile.goal },
+          { title: "Verify skills with Credentials", desc: "Upload certifications or transcripts to prove skills in the relationship graph.", check: docs.length >= 3 },
+          { title: "Build Digital Timeline Project List", desc: "Include at least 3 milestones linked to verified code project files.", check: milestones.filter(m => m.category === 'Projects').length >= 2 },
+          { title: "Professional Internship Setup", desc: "Document professional internship placements or letters in the vault.", check: milestones.some(m => m.category === 'Internships') || docs.some(d => d.category === 'Internships') }
+        ];
+
+        goals.forEach(goal => {
+          const item = document.createElement('div');
+          item.className = `gap-item ${goal.check ? 'gap-solved' : ''}`;
+          
+          item.innerHTML = `
+            <div style="color: ${goal.check ? 'var(--success)' : 'var(--accent-primary)'}; margin-top: 2px;">
+              <i data-lucide="${goal.check ? 'check-circle' : 'circle'}"></i>
+            </div>
+            <div>
+              <div class="gap-title" style="${goal.check ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${goal.title}</div>
+              <div class="gap-desc">${goal.desc}</div>
+            </div>
+          `;
+          gapWrapper.appendChild(item);
+        });
+
+        // Heatmap rendering (mocking contribution blocks)
+        const heatmap = document.getElementById('insights-heatmap-grid');
+        heatmap.innerHTML = '';
+        
+        // Render 182 daily cells (~26 weeks)
+        for (let i = 0; i < 182; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'heatmap-cell';
+          // Assign random activity concentration block for visualization
+          const count = Math.floor(Math.random() * 5);
+          cell.setAttribute('data-count', count);
+          cell.title = `Contribution value rating: ${count}`;
+          heatmap.appendChild(cell);
+        }
+
+        lucide.createIcons();
+      }
+
+      /* Custom SVG Spider-web/Radar skill visualizer chart */
+      renderSkillsRadarChart(skillsCount) {
+        const box = document.getElementById('skills-radar-box');
+        box.innerHTML = '';
+
+        const skills = Object.keys(skillsCount).slice(0, 6);
+        if (skills.length === 0) {
+          box.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem;">Specify core profile skills to draw map.</div>`;
+          return;
+        }
+
+        const size = 280;
+        const center = size / 2;
+        const maxRadius = 100;
+        const numSkills = skills.length;
+
+        let svgCode = `
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+            <defs>
+              <radialGradient id="radarBgGrad">
+                <stop offset="0%" stop-color="var(--accent-glow)" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="var(--accent-glow)" stop-opacity="0.5"/>
+              </radialGradient>
+            </defs>
+        `;
+
+        // Draw web rings
+        for (let r = 1; r <= 4; r++) {
+          const rad = (r / 4) * maxRadius;
+          let ringPath = "";
+          for (let i = 0; i < numSkills; i++) {
+            const angle = (i / numSkills) * 2 * Math.PI - Math.PI / 2;
+            const x = center + rad * Math.cos(angle);
+            const y = center + rad * Math.sin(angle);
+            ringPath += (i === 0 ? "M" : "L") + ` ${x} ${y}`;
+          }
+          ringPath += " Z";
+          svgCode += `<path d="${ringPath}" fill="none" stroke="var(--glass-border)" stroke-width="1"/>`;
+        }
+
+        // Draw web axis spoke lines
+        const maxVal = Math.max(...Object.values(skillsCount), 1);
+        let dataPoints = "";
+        let labelsCode = "";
+
+        for (let i = 0; i < numSkills; i++) {
+          const angle = (i / numSkills) * 2 * Math.PI - Math.PI / 2;
+          const axisX = center + maxRadius * Math.cos(angle);
+          const axisY = center + maxRadius * Math.sin(angle);
+          
+          svgCode += `<line x1="${center}" y1="${center}" x2="${axisX}" y2="${axisY}" stroke="var(--glass-border)" stroke-width="1"/>`;
+
+          // Calc user skill value vector
+          const skillVal = skillsCount[skills[i]];
+          const userRadius = (skillVal / maxVal) * maxRadius;
+          const userX = center + userRadius * Math.cos(angle);
+          const userY = center + userRadius * Math.sin(angle);
+          dataPoints += (i === 0 ? "M" : "L") + ` ${userX} ${userY}`;
+
+          // Label placement offsets
+          const labelDist = maxRadius + 18;
+          const labelX = center + labelDist * Math.cos(angle);
+          const labelY = center + labelDist * Math.sin(angle) + 4;
+          let textAnchor = "middle";
+          if (Math.cos(angle) > 0.1) textAnchor = "start";
+          else if (Math.cos(angle) < -0.1) textAnchor = "end";
+
+          labelsCode += `<text x="${labelX}" y="${labelY}" fill="var(--text-secondary)" font-size="10" font-family="sans-serif" text-anchor="${textAnchor}">${skills[i]}</text>`;
+        }
+        dataPoints += " Z";
+
+        // Draw user data polygon shape
+        svgCode += `
+          <path d="${dataPoints}" fill="url(#radarBgGrad)" stroke="var(--accent-primary)" stroke-width="2" />
+        `;
+        svgCode += labelsCode;
+        svgCode += `</svg>`;
+
+        box.innerHTML = svgCode;
+      }
+
+      /* Profile settings renderer */
+      renderProfileEditor() {
+        const profile = this.storage.getData('profile');
+        if (!profile) return;
+
+        // Visual display block sync
+        document.getElementById('profile-avatar-display').src = profile.avatar;
+        document.getElementById('profile-name-display').textContent = profile.name;
+        document.getElementById('profile-college-display').textContent = profile.college + (profile.dept ? ` (${profile.dept} Dept)` : '');
+        document.getElementById('profile-goal-display').textContent = profile.goal || 'No target career objective established.';
+        
+        // Link href targets
+        document.getElementById('profile-link-linkedin').href = profile.linkedin || '#';
+        document.getElementById('profile-link-github').href = profile.github || '#';
+        document.getElementById('profile-link-portfolio').href = profile.portfolio || '#';
+
+        // Form Fields inputs population
+        document.getElementById('profile-input-name').value = profile.name;
+        document.getElementById('profile-input-email').value = profile.email;
+        document.getElementById('profile-input-college').value = profile.college;
+        document.getElementById('profile-input-dept').value = profile.dept;
+        document.getElementById('profile-input-linkedin').value = profile.linkedin;
+        document.getElementById('profile-input-github').value = profile.github;
+        document.getElementById('profile-input-portfolio').value = profile.portfolio;
+        document.getElementById('profile-input-goal').value = profile.goal;
+
+        // Render Skill tags chips list
+        this.renderProfileSkillsList(profile.skills);
+      }
+
+      renderProfileSkillsList(skills) {
+        const container = document.getElementById('profile-skills-input-container');
+        // Delete all old tag chips (keep input target)
+        container.querySelectorAll('.tag-chip').forEach(c => c.remove());
+
+        skills.forEach(skill => {
+          const chip = document.createElement('div');
+          chip.className = 'tag-chip';
+          chip.innerHTML = `
+            <span>${skill}</span>
+            <span class="tag-chip-remove" onclick="window.app.removeProfileSkill('${skill}')"><i data-lucide="x" style="width:12px; height:12px;"></i></span>
+          `;
+          container.insertBefore(chip, this.profileSkillInput);
+        });
+
+        lucide.createIcons();
+      }
+
+      /* -------------------------------------------------------------
+         FILE UPLOADS & CLASSIFICATIONS
+         ------------------------------------------------------------- */
+      handleFileUpload(fileList) {
+        if (fileList.length === 0) return;
+
+        // Display progress bar simulation
+        const progressContainer = document.getElementById('upload-progress-container');
+        const progressBar = document.getElementById('upload-progress-bar');
+        const percentageText = document.getElementById('upload-progress-percentage');
+        
+        progressContainer.style.display = 'block';
+        let progress = 0;
+
+        const interval = setInterval(() => {
+          progress += 15;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(interval);
+            
+            // Finish upload handling
+            this.processUploadedFiles(fileList);
+            
+            setTimeout(() => {
+              progressContainer.style.display = 'none';
+              progressBar.style.width = '0%';
+            }, 800);
+          }
+          progressBar.style.width = `${progress}%`;
+          percentageText.textContent = `${progress}%`;
+        }, 120);
+      }
+
+      processUploadedFiles(files) {
+        const currentDocs = this.storage.getData('documents') || [];
+        const addedNames = [];
+
+        Array.from(files).forEach(file => {
+          const reader = new FileReader();
+          
+          // Categorization engine AI Classification
+          const category = CategoryEngine.autoCategorize(file.name);
+          const tags = CategoryEngine.getTagsFromKeywords(file.name, category);
+          
+          reader.onload = (e) => {
+            const base64Data = e.target.result;
+            
+            const newDoc = {
+              id: "doc-" + Date.now() + Math.random().toString(36).substr(2, 5),
+              title: file.name,
+              category: category,
+              size: file.size,
+              uploadDate: new Date().toISOString().split('T')[0],
+              tags: tags,
+              notes: `Auto-categorized as ${category} via PersonaAI keywords matching.`,
+              favorite: false,
+              content: base64Data
+            };
+
+            currentDocs.push(newDoc);
+            this.storage.saveData('documents', currentDocs);
+            this.logActivity(`Uploaded new document: ${file.name}`);
+            
+            // Re-render
+            this.renderAll();
+          };
+
+          reader.readAsDataURL(file);
+          addedNames.push(file.name);
+        });
+
+        this.showToast(`Uploaded: ${addedNames.join(', ')}`, 'success');
+      }
+
+      /* -------------------------------------------------------------
+         DOCUMENT INSPECTION & SIDEBAR DRAWER MODAL
+         ------------------------------------------------------------- */
+      openDocumentInspector(docId, event) {
+        if (event) {
+          event.stopPropagation();
+          event.preventDefault();
+        }
+
+        const docs = this.storage.getData('documents') || [];
+        const doc = docs.find(d => d.id === docId);
+        if (!doc) return;
+
+        this.selectedDoc = doc;
+
+        // DOM mappings
+        document.getElementById('drawer-doc-title').textContent = "Document Details";
+        document.getElementById('drawer-preview-filename').textContent = doc.title;
+        document.getElementById('drawer-input-title').value = doc.title;
+        document.getElementById('drawer-select-category').value = doc.category;
+        document.getElementById('drawer-textarea-notes').value = doc.notes || '';
+        document.getElementById('drawer-info-size').textContent = this.formatBytes(doc.size);
+        document.getElementById('drawer-info-date').textContent = doc.uploadDate;
+
+        // Custom document tag list builder inside drawer
+        this.renderDrawerTags(doc.tags);
+
+        // Adjust preview block based on type
+        const previewBox = document.getElementById('drawer-preview-box');
+        if (doc.content && doc.content.startsWith('data:image/')) {
+          previewBox.innerHTML = `<img src="${doc.content}" style="width:100%; height:100%; object-fit:cover; border-radius:12px;" alt="preview">`;
+        } else {
+          let iconName = "file-text";
+          if (doc.category === 'Certifications') iconName = "award";
+          else if (doc.category === 'Resume') iconName = "file-user";
+          else if (doc.category === 'Projects') iconName = "code-2";
+          
+          previewBox.innerHTML = `
+            <i data-lucide="${iconName}" style="width: 48px; height: 48px; margin-bottom: 8px;"></i>
+            <span style="font-size: 0.8rem; text-align:center; padding:0 8px;">${doc.title}</span>
+          `;
+        }
+
+        // Show drawer panel
+        this.drawerOverlay.classList.add('active');
+        this.drawerPanel.classList.add('active');
+        
+        lucide.createIcons();
+      }
+
+      closeDrawer() {
+        this.drawerOverlay.classList.remove('active');
+        this.drawerPanel.classList.remove('active');
+        this.selectedDoc = null;
+      }
+
+      renderDrawerTags(tags) {
+        const container = document.getElementById('drawer-tags-container');
+        container.querySelectorAll('.tag-chip').forEach(c => c.remove());
+
+        tags.forEach(tag => {
+          const chip = document.createElement('div');
+          chip.className = 'tag-chip';
+          chip.innerHTML = `
+            <span>${tag}</span>
+            <span class="tag-chip-remove" onclick="window.app.removeTagFromSelectedDoc('${tag}')"><i data-lucide="x" style="width:12px; height:12px;"></i></span>
+          `;
+          container.insertBefore(chip, this.drawerTagInput);
+        });
+
+        lucide.createIcons();
+      }
+
+      saveSelectedDocDetails(key, value) {
+        if (!this.selectedDoc) return;
+        
+        const docs = this.storage.getData('documents') || [];
+        const index = docs.findIndex(d => d.id === this.selectedDoc.id);
+        
+        if (index !== -1) {
+          docs[index][key] = value;
+          this.storage.saveData('documents', docs);
+          this.selectedDoc = docs[index];
+          this.renderAll();
+        }
+      }
+
+      addTagToSelectedDoc(tag) {
+        if (!this.selectedDoc) return;
+        const currentTags = this.selectedDoc.tags || [];
+        if (!currentTags.includes(tag)) {
+          currentTags.push(tag);
+          this.saveSelectedDocDetails('tags', currentTags);
+          this.renderDrawerTags(currentTags);
+        }
+      }
+
+      removeTagFromSelectedDoc(tag) {
+        if (!this.selectedDoc) return;
+        const currentTags = this.selectedDoc.tags.filter(t => t !== tag);
+        this.saveSelectedDocDetails('tags', currentTags);
+        this.renderDrawerTags(currentTags);
+      }
+
+      toggleDocFavorite(docId, event) {
+        event.stopPropagation();
+        event.preventDefault();
+        
+        const docs = this.storage.getData('documents') || [];
+        const index = docs.findIndex(d => d.id === docId);
+        
+        if (index !== -1) {
+          docs[index].favorite = !docs[index].favorite;
+          this.storage.saveData('documents', docs);
+          this.showToast(docs[index].favorite ? "Added to pinned favorites" : "Removed from favorites", "info");
+          this.renderAll();
+        }
+      }
+
+      downloadSelectedDoc() {
+        if (!this.selectedDoc) return;
+        
+        const link = document.createElement('a');
+        link.href = this.selectedDoc.content;
+        link.download = this.selectedDoc.title;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.showToast("Starting download...", "info");
+      }
+
+      deleteSelectedDoc() {
+        if (!this.selectedDoc) return;
+        
+        if (confirm(`Are you sure you want to permanently delete: "${this.selectedDoc.title}"?`)) {
+          const docs = this.storage.getData('documents') || [];
+          const updated = docs.filter(d => d.id !== this.selectedDoc.id);
+          
+          this.storage.saveData('documents', updated);
+          this.logActivity(`Deleted document: ${this.selectedDoc.title}`);
+          this.showToast("Document deleted", "warning");
+          this.closeDrawer();
+          this.renderAll();
+        }
+      }
+
+      /* -------------------------------------------------------------
+         JOURNEY TIMELINE MILESTONES MANAGEMENT
+         ------------------------------------------------------------- */
+      openMilestoneModal() {
+        // Clear inputs
+        this.milestoneForm.reset();
+        document.getElementById('milestone-input-year').value = new Date().getFullYear();
+
+        // Populate attached documents dropdown options
+        const docsSelect = document.getElementById('milestone-input-doc');
+        docsSelect.innerHTML = `<option value="">-- No Attached Vault Document --</option>`;
+        
+        const docs = this.storage.getData('documents') || [];
+        docs.forEach(doc => {
+          const opt = document.createElement('option');
+          opt.value = doc.id;
+          opt.textContent = `${doc.category}: ${doc.title}`;
+          docsSelect.appendChild(opt);
+        });
+
+        this.milestoneModal.classList.add('active');
+      }
+
+      closeMilestoneModal() {
+        this.milestoneModal.classList.remove('active');
+      }
+
+      handleMilestoneSubmit(e) {
+        e.preventDefault();
+
+        const year = parseInt(document.getElementById('milestone-input-year').value);
+        const month = document.getElementById('milestone-input-month').value;
+        const title = document.getElementById('milestone-input-title').value;
+        const category = document.getElementById('milestone-input-category').value;
+        const desc = document.getElementById('milestone-input-desc').value;
+        const docId = document.getElementById('milestone-input-doc').value;
+
+        const currentMilestones = this.storage.getData('milestones') || [];
+
+        const newMilestone = {
+          id: "mile-" + Date.now(),
+          year,
+          month,
+          title,
+          category,
+          desc,
+          docId: docId || null
+        };
+
+        currentMilestones.push(newMilestone);
+        this.storage.saveData('milestones', currentMilestones);
+        this.logActivity(`Established journey milestone: ${title}`);
+        this.showToast("Milestone checkpoint saved", "success");
+        this.closeMilestoneModal();
+        this.renderAll();
+      }
+
+      deleteMilestone(id, event) {
+        event.stopPropagation();
+        
+        if (confirm("Permanently remove milestone tracking from your journey timeline?")) {
+          const milestones = this.storage.getData('milestones') || [];
+          const updated = milestones.filter(m => m.id !== id);
+          
+          this.storage.saveData('milestones', updated);
+          this.showToast("Milestone removed", "warning");
+          this.renderAll();
+        }
+      }
+
+      /* -------------------------------------------------------------
+         IDENTITY PROFILE MANAGEMENT & CORE SKILLS
+         ------------------------------------------------------------- */
+      addProfileSkill(skill) {
+        const profile = this.storage.getData('profile');
+        if (!profile.skills.includes(skill)) {
+          profile.skills.push(skill);
+          this.storage.saveData('profile', profile);
+          this.renderProfileSkillsList(profile.skills);
+        }
+      }
+
+      removeProfileSkill(skill) {
+        const profile = this.storage.getData('profile');
+        profile.skills = profile.skills.filter(s => s !== skill);
+        this.storage.saveData('profile', profile);
+        this.renderProfileSkillsList(profile.skills);
+      }
+
+      handleAvatarChange(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const profile = this.storage.getData('profile');
+          profile.avatar = event.target.result;
+          this.storage.saveData('profile', profile);
+          
+          document.getElementById('profile-avatar-display').src = event.target.result;
+          document.getElementById('mini-avatar').src = event.target.result;
+          this.showToast("Profile image updated", "success");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      saveProfileIdentity() {
+        const profile = this.storage.getData('profile') || {};
+        
+        profile.name = document.getElementById('profile-input-name').value;
+        profile.email = document.getElementById('profile-input-email').value;
+        profile.college = document.getElementById('profile-input-college').value;
+        profile.dept = document.getElementById('profile-input-dept').value;
+        profile.linkedin = document.getElementById('profile-input-linkedin').value;
+        profile.github = document.getElementById('profile-input-github').value;
+        profile.portfolio = document.getElementById('profile-input-portfolio').value;
+        profile.goal = document.getElementById('profile-input-goal').value;
+
+        this.storage.saveData('profile', profile);
+        this.logActivity("Updated profile identity configuration");
+        this.showToast("Digital identity profile saved", "success");
+        this.renderAll();
+      }
+
+      /* Print CSS compiler generating resume PDF */
+      exportResumePDF() {
+        const profile = this.storage.getData('profile');
+        const milestones = this.storage.getData('milestones') || [];
+        const docs = this.storage.getData('documents') || [];
+
+        // 1. Sync fields
+        document.getElementById('print-name-field').textContent = profile.name || 'Alex Mercer';
+        document.getElementById('print-goal-field').textContent = profile.goal || 'Software Professional Objectives';
+        document.getElementById('print-email-field').textContent = profile.email || 'user@example.com';
+        document.getElementById('print-college-field').textContent = profile.college || 'University Name';
+        document.getElementById('print-dept-field').textContent = (profile.dept ? profile.dept + ' Department' : '');
+        document.getElementById('print-github-field').textContent = profile.github || '';
+
+        // Bio section
+        document.getElementById('print-summary-field').textContent = `Target Career: ${profile.goal || 'Professional Engineer'}. PersonaAI Digital Identity verifies credentials and skill mapping records across academic milestones.`;
+
+        // 2. Render verified Skills
+        const skillsContainer = document.getElementById('print-skills-grid');
+        skillsContainer.innerHTML = '';
+        profile.skills.forEach(skill => {
+          const chip = document.createElement('span');
+          chip.className = 'print-skill-chip';
+          chip.textContent = skill;
+          skillsContainer.appendChild(chip);
+        });
+
+        // 3. Render milestones formatted for Resume
+        const mileList = document.getElementById('print-milestones-list');
+        mileList.innerHTML = '';
+        
+        const sorted = milestones.slice().sort((a,b) => b.year - a.year);
+        sorted.forEach(m => {
+          const el = document.createElement('div');
+          el.className = 'print-milestone-item';
+          
+          const matchedDoc = docs.find(d => d.id === m.docId);
+          const verificationTag = matchedDoc ? `[Verified Attachment: ${matchedDoc.title}]` : '';
+
+          el.innerHTML = `
+            <div class="print-milestone-meta">
+              <span class="print-milestone-title">${m.title} (${m.category})</span>
+              <span>${m.month} ${m.year}</span>
+            </div>
+            <p class="print-milestone-desc">${m.desc} <span style="font-size:0.75rem; color:#6366f1; font-weight:600;">${verificationTag}</span></p>
+          `;
+          mileList.appendChild(el);
+        });
+
+        // Trigger native printing
+        window.print();
+      }
+
+      /* -------------------------------------------------------------
+         SETTINGS & DB OPERATIONS
+         ------------------------------------------------------------- */
+      exportIdentityJSON() {
+        const backup = {
+          version: SCHEMA_VERSION,
+          profile: this.storage.getData('profile'),
+          documents: this.storage.getData('documents'),
+          milestones: this.storage.getData('milestones'),
+          activities: this.storage.getData('activities')
+        };
+
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `PersonaAI_Backup_${new Date().toISOString().split('T')[0]}.json`;
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        this.showToast("Backup JSON file generated successfully", "success");
+      }
+
+      importIdentityJSON(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            if (!data.profile || !data.documents || !data.milestones) {
+              throw new Error("Invalid schema format.");
+            }
+
+            this.storage.saveData('profile', data.profile);
+            this.storage.saveData('documents', data.documents);
+            this.storage.saveData('milestones', data.milestones);
+            this.storage.saveData('activities', data.activities || []);
+            
+            this.showToast("Database restored successfully!", "success");
+            this.renderAll();
+          } catch (err) {
+            this.showToast("Failed to parse file: Invalid database JSON", "error");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      wipeAndResetIdentity() {
+        if (confirm("WARNING: This will permanently wipe all local database files, portfolios, credentials, and custom milestones. Proceed?")) {
+          this.storage.resetData();
+          this.showToast("Local database cleared & rebuilt", "warning");
+          this.renderAll();
+        }
+      }
+
+      /* -------------------------------------------------------------
+         SMART SEARCH HANDLING (NLP PATTERNS)
+         ------------------------------------------------------------- */
+      showSearchDropdown() {
+        this.searchDropdown.innerHTML = '';
+        this.searchDropdown.classList.add('active');
+
+        // Prepopulate standard options
+        const suggestions = [
+          { text: "Show my certificates", icon: "award" },
+          { text: "Show python projects", icon: "code" },
+          { text: "Show resume files", icon: "file-user" },
+          { text: "Show internship letters", icon: "briefcase" }
+        ];
+
+        suggestions.forEach(s => {
+          const item = document.createElement('div');
+          item.className = 'search-suggestion-item';
+          item.innerHTML = `<i data-lucide="${s.icon}" style="width:14px; height:14px;"></i><span>${s.text}</span>`;
+          item.addEventListener('click', () => {
+            this.searchInput.value = s.text;
+            this.handleSearchInput(s.text);
+            this.searchDropdown.classList.remove('active');
+          });
+          this.searchDropdown.appendChild(item);
+        });
+        
+        lucide.createIcons();
+      }
+
+      handleSearchInput(val) {
+        if (!val.trim()) {
+          this.renderAll();
+          return;
+        }
+
+        const results = this.searchEngine.search(val);
+        
+        // Temporarily render filtered lists on documents section or timelines
+        const docsContainer = document.getElementById('docs-display-container');
+        docsContainer.innerHTML = '';
+
+        if (results.docs.length === 0 && results.milestones.length === 0) {
+          docsContainer.innerHTML = `
+            <div style="grid-column: span 12; text-align: center; padding: 40px; color: var(--text-muted);">
+              <i data-lucide="search-code" style="width: 48px; height: 48px; margin: 0 auto 12px auto; opacity: 0.5;"></i>
+              <p>No exact identity records matched your search "${val}"</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        // Render matching docs
+        results.docs.forEach(doc => {
+          const card = document.createElement('div');
+          card.className = 'glass-card doc-card';
+          card.innerHTML = `
+            <div class="doc-card-body" onclick="window.app.openDocumentInspector('${doc.id}', event)">
+              <div class="doc-icon-wrapper"><i data-lucide="file-text"></i></div>
+              <div class="doc-info">
+                <div class="doc-title-row">
+                  <span class="doc-title">${doc.title}</span>
+                  <span class="badge-category cat-${doc.category.toLowerCase()}">${doc.category}</span>
+                </div>
+                <div class="doc-meta"><span>${this.formatBytes(doc.size)}</span></div>
+                <div class="doc-tags">${doc.tags.map(t => `<span class="tag-badge">${t}</span>`).join('')}</div>
+              </div>
+            </div>
+          `;
+          docsContainer.appendChild(card);
+        });
+
+        // Switch automatically to Vault tab to display search results visual list
+        if (this.activeTab !== 'vault') {
+          this.switchTab('vault');
+        } else {
+          lucide.createIcons();
+        }
+      }
+
+      /* Speech Recognition System */
+      initVoiceSearch() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          this.voiceSearchBtn.style.display = 'none';
+          return;
+        }
+
+        const rec = new SpeechRecognition();
+        rec.continuous = false;
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+
+        this.voiceSearchBtn.addEventListener('click', () => {
+          this.showToast("Listening...", "info");
+          rec.start();
+        });
+
+        rec.onresult = (event) => {
+          const text = event.results[0][0].transcript;
+          this.searchInput.value = text;
+          this.handleSearchInput(text);
+          this.showToast(`Searched: "${text}"`, "success");
+        };
+
+        rec.onerror = () => {
+          this.showToast("Voice transcription error", "error");
+        };
+      }
+
+      /* -------------------------------------------------------------
+         PHYSICS-BASED KNOWLEDGE RELATIONSHIP GRAPH
+         ------------------------------------------------------------- */
+      initKnowledgeGraph() {
+        const canvas = document.getElementById('graph-canvas');
+        if (!canvas) return;
+
+        const profile = this.storage.getData('profile');
+        const docs = this.storage.getData('documents') || [];
+        const milestones = this.storage.getData('milestones') || [];
+
+        // Build data structure
+        const graphData = RelationshipEngine.buildGraph(profile, docs, milestones);
+        
+        // Start Canvas force simulation loop
+        if (this.graphEngine) {
+          this.graphEngine.destroy();
+        }
+
+        this.graphEngine = new ForceDirectedGraph(canvas, graphData.nodes, graphData.links, this);
+        this.graphEngine.start();
+      }
+
+      zoomGraph(factor) {
+        if (this.graphEngine) this.graphEngine.zoom(factor);
+      }
+
+      fitGraph() {
+        if (this.graphEngine) this.graphEngine.fitToView();
+      }
+
+      resetGraphPhysics() {
+        if (this.graphEngine) this.graphEngine.recenter();
+      }
+
+      /* -------------------------------------------------------------
+         UTILITY FUNCTIONS
+         ------------------------------------------------------------- */
+      showToast(msg, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        
+        let icon = "info";
+        if (type === 'success') icon = "check-circle";
+        else if (type === 'error') icon = "x-circle";
+        else if (type === 'warning') icon = "alert-triangle";
+
+        toast.innerHTML = `
+          <div class="toast-icon"><i data-lucide="${icon}"></i></div>
+          <div class="toast-message">${msg}</div>
+        `;
+
+        this.toastContainer.appendChild(toast);
+        lucide.createIcons();
+
+        setTimeout(() => {
+          toast.classList.add('fade-out');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      logActivity(description) {
+        const feeds = this.storage.getData('activities') || [];
+        feeds.push({
+          date: new Date().toISOString().split('T')[0],
+          desc: description
+        });
+        // Keep feed size limited
+        if (feeds.length > 20) feeds.shift();
+        this.storage.saveData('activities', feeds);
+      }
+
+      formatBytes(bytes, decimals = 2) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+      }
+    }
+
+
+    /* =============================================================
+       7. PHYSICS FORCE-DIRECTED CANVAS GRAPH SIMULATOR
+       ============================================================= */
+    class ForceDirectedGraph {
+      constructor(canvas, nodes, links, uiManager) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.nodes = nodes;
+        this.links = links;
+        this.ui = uiManager;
+
+        // Position nodes randomly near center
+        this.resize();
+        this.initNodePositions();
+
+        // Drag tracking
+        this.dragNode = null;
+        this.hoverNode = null;
+        this.selectedNode = null;
+
+        // Pan/Zoom states
+        this.scale = 1;
+        this.panX = 0;
+        this.panY = 0;
+        this.isPanning = false;
+        this.startX = 0;
+        this.startY = 0;
+
+        // Physics variables
+        this.k = 0.05; // Spring stiffness
+        this.restLength = 110;
+        this.repulsion = 400;
+        this.gravity = 0.01; // Center pull
+        this.damping = 0.85;
+
+        // Binding mouse event functions
+        this.bindEvents();
+      }
+
+      resize() {
+        const parent = this.canvas.parentElement;
+        this.canvas.width = parent.clientWidth;
+        this.canvas.height = parent.clientHeight;
+        this.centerX = this.canvas.width / 2;
+        this.centerY = this.canvas.height / 2;
+      }
+
+      initNodePositions() {
+        this.nodes.forEach(node => {
+          node.x = this.centerX + (Math.random() - 0.5) * 200;
+          node.y = this.centerY + (Math.random() - 0.5) * 200;
+          node.vx = 0;
+          node.vy = 0;
+        });
+      }
+
+      bindEvents() {
+        this.canvas.addEventListener('mousedown', (e) => this.handleMouseDown(e));
+        this.canvas.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+        this.canvas.addEventListener('mouseup', () => this.handleMouseUp());
+        this.canvas.addEventListener('wheel', (e) => this.handleWheel(e));
+        this.canvas.addEventListener('dblclick', (e) => this.handleDblClick(e));
+        
+        window.addEventListener('resize', () => {
+          this.resize();
+        });
+      }
+
+      zoom(factor) {
+        this.scale *= factor;
+        this.scale = Math.max(0.2, Math.min(this.scale, 4));
+      }
+
+      fitToView() {
+        this.scale = 1;
+        this.panX = 0;
+        this.panY = 0;
+      }
+
+      recenter() {
+        this.initNodePositions();
+      }
+
+      destroy() {
+        cancelAnimationFrame(this.animFrame);
+      }
+
+      start() {
+        const tick = () => {
+          this.updatePhysics();
+          this.draw();
+          this.animFrame = requestAnimationFrame(tick);
+        };
+        this.animFrame = requestAnimationFrame(tick);
+      }
+
+      updatePhysics() {
+        // 1. Repulsion between all nodes
+        for (let i = 0; i < this.nodes.length; i++) {
+          const nodeA = this.nodes[i];
+          for (let j = i + 1; j < this.nodes.length; j++) {
+            const nodeB = this.nodes[j];
+            
+            const dx = nodeB.x - nodeA.x;
+            const dy = nodeB.y - nodeA.y;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            
+            if (dist < 280) {
+              const force = this.repulsion / (dist * dist);
+              const fx = (dx / dist) * force;
+              const fy = (dy / dist) * force;
+              
+              nodeA.vx -= fx;
+              nodeA.vy -= fy;
+              nodeB.vx += fx;
+              nodeB.vy += fy;
+            }
+          }
+        }
+
+        // 2. Attraction along links
+        this.links.forEach(link => {
+          const sourceNode = this.nodes.find(n => n.id === link.source);
+          const targetNode = this.nodes.find(n => n.id === link.target);
+          if (!sourceNode || !targetNode) return;
+
+          const dx = targetNode.x - sourceNode.x;
+          const dy = targetNode.y - sourceNode.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          
+          const force = (dist - this.restLength) * this.k * link.value;
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+
+          sourceNode.vx += fx;
+          sourceNode.vy += fy;
+          targetNode.vx -= fx;
+          targetNode.vy -= fy;
+        });
+
+        // 3. Gravity center pull + update positions
+        this.nodes.forEach(node => {
+          if (node === this.dragNode) return;
+
+          const dx = this.centerX - node.x;
+          const dy = this.centerY - node.y;
+          node.vx += dx * this.gravity;
+          node.vy += dy * this.gravity;
+
+          node.vx *= this.damping;
+          node.vy *= this.damping;
+
+          node.x += node.vx;
+          node.y += node.vy;
+        });
+      }
+
+      draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        this.ctx.save();
+        this.ctx.translate(this.panX + this.centerX, this.panY + this.centerY);
+        this.ctx.scale(this.scale, this.scale);
+        this.ctx.translate(-this.centerX, -this.centerY);
+
+        // Filter highlighted nodes
+        const isHighlighted = (node) => {
+          if (!this.selectedNode) return true; // Show all normally
+          if (this.selectedNode.id === node.id) return true;
+          
+          // Show connected nodes
+          return this.links.some(l => 
+            (l.source === this.selectedNode.id && l.target === node.id) ||
+            (l.target === this.selectedNode.id && l.source === node.id)
+          );
+        };
+
+        // Draw Links
+        this.links.forEach(link => {
+          const source = this.nodes.find(n => n.id === link.source);
+          const target = this.nodes.find(n => n.id === link.target);
+          if (!source || !target) return;
+
+          const active = isHighlighted(source) && isHighlighted(target) && 
+                         (!this.selectedNode || source.id === this.selectedNode.id || target.id === this.selectedNode.id);
+
+          this.ctx.beginPath();
+          this.ctx.moveTo(source.x, source.y);
+          this.ctx.lineTo(target.x, target.y);
+          this.ctx.strokeStyle = active ? 'rgba(124, 58, 237, 0.7)' : 'rgba(255, 255, 255, 0.05)';
+          this.ctx.lineWidth = active ? 2 : 1;
+          this.ctx.stroke();
+        });
+
+        // Draw Nodes
+        this.nodes.forEach(node => {
+          const active = isHighlighted(node);
+          const opacity = active ? 1 : 0.2;
+
+          this.ctx.save();
+          this.ctx.globalAlpha = opacity;
+
+          // Glowing shadow on hover/selected
+          if (node === this.hoverNode || node === this.selectedNode) {
+            this.ctx.shadowBlur = 15;
+            this.ctx.shadowColor = node.color;
+          }
+
+          // Node Circle
+          this.ctx.beginPath();
+          this.ctx.arc(node.x, node.y, node.radius, 0, 2 * Math.PI);
+          this.ctx.fillStyle = node.color;
+          this.ctx.fill();
+
+          // Border Ring
+          this.ctx.lineWidth = 2;
+          this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+          this.ctx.stroke();
+
+          this.ctx.shadowBlur = 0; // reset shadow
+
+          // Node Labels text
+          this.ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          this.ctx.font = '11px Plus Jakarta Sans';
+          this.ctx.textAlign = 'center';
+          
+          let cleanLabel = node.label;
+          if (cleanLabel.length > 18) cleanLabel = cleanLabel.substring(0, 16) + "...";
+          
+          this.ctx.fillText(cleanLabel, node.x, node.y + node.radius + 15);
+
+          // Node center label character indicator
+          this.ctx.fillStyle = 'white';
+          this.ctx.font = 'bold 12px Outfit';
+          this.ctx.textAlign = 'center';
+          this.ctx.textBaseline = 'middle';
+          const sym = node.type.substring(0, 1).toUpperCase();
+          this.ctx.fillText(sym, node.x, node.y);
+
+          this.ctx.restore();
+        });
+
+        this.ctx.restore();
+      }
+
+      /* Event coordinate calculator */
+      getMouseCoords(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        
+        // Canvas space relative transformation
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+        
+        const worldX = (mouseX - this.panX - this.centerX) / this.scale + this.centerX;
+        const worldY = (mouseY - this.panY - this.centerY) / this.scale + this.centerY;
+        
+        return { x: worldX, y: worldY };
+      }
+
+      handleMouseDown(e) {
+        const coords = this.getMouseCoords(e);
+        
+        // Check node intersection
+        const clickedNode = this.nodes.find(node => {
+          const dx = coords.x - node.x;
+          const dy = coords.y - node.y;
+          return (dx*dx + dy*dy) < (node.radius * node.radius);
+        });
+
+        if (clickedNode) {
+          this.dragNode = clickedNode;
+          this.selectedNode = clickedNode;
+        } else {
+          // Pan initialization
+          this.isPanning = true;
+          this.startX = e.clientX - this.panX;
+          this.startY = e.clientY - this.panY;
+          this.selectedNode = null; // deselect
+        }
+      }
+
+      handleMouseMove(e) {
+        const coords = this.getMouseCoords(e);
+
+        if (this.dragNode) {
+          this.dragNode.x = coords.x;
+          this.dragNode.y = coords.y;
+          this.dragNode.vx = 0;
+          this.dragNode.vy = 0;
+        } else if (this.isPanning) {
+          this.panX = e.clientX - this.startX;
+          this.panY = e.clientY - this.startY;
+        } else {
+          // Hover updates
+          const hover = this.nodes.find(node => {
+            const dx = coords.x - node.x;
+            const dy = coords.y - node.y;
+            return (dx*dx + dy*dy) < (node.radius * node.radius);
+          });
+          this.hoverNode = hover || null;
+          this.canvas.style.cursor = hover ? 'pointer' : (this.isPanning ? 'grabbing' : 'grab');
+        }
+      }
+
+      handleMouseUp() {
+        this.dragNode = null;
+        this.isPanning = false;
+      }
+
+      handleWheel(e) {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        this.zoom(factor);
+      }
+
+      handleDblClick(e) {
+        const coords = this.getMouseCoords(e);
+        const node = this.nodes.find(n => {
+          const dx = coords.x - n.x;
+          const dy = coords.y - n.y;
+          return (dx*dx + dy*dy) < (n.radius * n.radius);
+        });
+
+        if (node) {
+          if (node.type === 'document' && node.data) {
+            this.ui.openDocumentInspector(node.data.id);
+          } else if (node.type === 'milestone') {
+            this.ui.switchTab('journey');
+          } else if (node.type === 'skill') {
+            this.ui.searchInput.value = `Show ${node.label} files`;
+            this.ui.handleSearchInput(`Show ${node.label} files`);
+          } else if (node.type === 'identity') {
+            this.ui.switchTab('profile');
+          }
+        }
+      }
+    }
+
+    // Instantiation entrypoint
+    window.addEventListener('DOMContentLoaded', () => {
+      window.app = new UIManager();
+    });
+  </script>
+</body>
+</html>
